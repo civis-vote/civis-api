@@ -117,7 +117,10 @@ class User < ApplicationRecord
   }
 
   scope :sort_records, lambda { |sort = "created_at", sort_direction = "asc"|
-    order("#{sort} #{sort_direction}, id asc")
+    return order(id: :asc) if sort.blank?
+
+    direction = sort_direction.to_s.casecmp('desc').zero? ? 'desc' : 'asc'
+    order("#{sort} #{direction}, id asc")
   }
 
   scope :cm_role_filter, lambda { |role_names|
@@ -154,9 +157,8 @@ class User < ApplicationRecord
   end
 
   def confirmation_url
-    confirmation_url = URI::HTTPS.build(Rails.application.config.client_url.merge!({ path: "/confirm",
-                                                                                     query: "token=#{confirmation_token}&callback_url=#{callback_url}" }))
-    confirmation_url.to_s
+    query = URI.encode_www_form(token: confirmation_token, callback_url: callback_url)
+    URI::HTTPS.build(Rails.application.config.client_url.merge(path: "/confirm", query: query)).to_s
   end
 
   def is_verified
@@ -310,13 +312,13 @@ class User < ApplicationRecord
   end
 
   def forgot_password_url(raw_token)
-    forgot_password_url = URI::HTTPS.build(Rails.application.config.client_url.merge!({ path: "/auth/forgot-password",
+    forgot_password_url = URI::HTTPS.build(Rails.application.config.client_url.merge({ path: "/auth/forgot-password",
                                                                                         query: "reset_password_token=#{raw_token}" }))
     forgot_password_url.to_s
   end
 
   def unsubscribe_url
-    unsubscribe_url = URI::HTTPS.build(Rails.application.config.client_url.merge!({ path: "/emails/unsubscribe",
+    unsubscribe_url = URI::HTTPS.build(Rails.application.config.client_url.merge({ path: "/emails/unsubscribe",
                                                                                     query: "unsubscribe_token=#{uuid}" }))
     unsubscribe_url.to_s
   end
@@ -336,9 +338,9 @@ class User < ApplicationRecord
         ::Organisation.increment_counter(:users_count, organisation.id)
       end
       url = if Rails.env.development?
-              URI::HTTP.build(Rails.application.config.host_url.merge!({ path: "/users/edit_invite", query: "invitation_token=#{raw_token}" })).to_s
+              URI::HTTP.build(Rails.application.config.host_url.merge({ path: "/users/edit_invite", query: "invitation_token=#{raw_token}" })).to_s
             else
-              URI::HTTPS.build(Rails.application.config.host_url.merge!({ path: "/users/edit_invite", query: "invitation_token=#{raw_token}" })).to_s
+              URI::HTTPS.build(Rails.application.config.host_url.merge({ path: "/users/edit_invite", query: "invitation_token=#{raw_token}" })).to_s
             end
       InviteOrganisationEmployeeJob.perform_later(user_record, url)
     end

@@ -21,8 +21,7 @@ RSpec.describe Queries::User::List, type: :graphql do
   let(:query) do
     <<~GQL
       query ListUsers($roleFilter: [UserRoles!], $locationFilter: Int, $page: Int, $perPage: Int) {
-        userList(roleFilter: $roleFilter, locationFilter: $locationFilter, page: $page, perPage: $perPage,
-             sort: created_at, sortDirection: asc) {
+        userList(roleFilter: $roleFilter, locationFilter: $locationFilter, page: $page, perPage: $perPage) {
           data { id firstName points }
           paging { totalItems }
         }

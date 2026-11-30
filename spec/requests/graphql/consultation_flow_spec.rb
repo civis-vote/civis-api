@@ -135,7 +135,7 @@ RSpec.describe 'The story of a consultation', type: :request do
   let(:response_list_query) do
     <<~GQL
       query ListResponses($consultationFilter: Int) {
-        consultationResponseList(consultationFilter: $consultationFilter, sort: created_at, sortDirection: asc) {
+        consultationResponseList(consultationFilter: $consultationFilter) {
           data { id responseText }
           paging { totalItems }
         }

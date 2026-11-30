@@ -5,7 +5,7 @@ module Queries
       argument :per_page, Int, required: false, default_value: 20
       argument :sort, Types::Enums::TeamMemberSorts, required: false, default_value: nil
       argument :sort_direction, Types::Enums::SortDirections, required: false, default_value: nil
-      argument :member_type_filter, Types::Enums::TeamMemberTypes, required: false
+      argument :member_type_filter, Types::Enums::TeamMemberTypes, required: false, default_value: nil
 
       type Types::Objects::TeamMember::List, null: false
 

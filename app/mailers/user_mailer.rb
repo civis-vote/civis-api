@@ -148,9 +148,11 @@ class UserMailer < ApplicationMailer
     file_name = "consultations-sheet_#{Time.now}.xlsx"
     xlsx = Axlsx::Package.new
     xlsx.workbook.add_worksheet(name: 'Consultations') do |sheet|
-      sheet.add_row ['Title', 'Url', 'Response Deadline', 'Ministry', 'Category', 'Status', 'Summary', 'Response Count', 'Featured', 'Reading Time', 'Created At', 'Consultation Page Link'], b: true
+      sheet.add_row ['Title', 'Url', 'Response Deadline', 'Ministry', 'Category', 'Status', 'Summary', 'Response Count', 'Featured', 'Reading Time', 'Created At', 'Consultation Page Link'],
+                    b: true
       consultations.each do |consultation|
-        sheet.add_row [consultation.title, consultation.url, consultation.response_deadline&.strftime('%d %b %Y %I:%M %p'), consultation.department.name, consultation.themes.map(&:name).join(', '), consultation.status, consultation.english_summary_text, consultation.consultation_responses_count, consultation.is_featured, consultation.reading_time, consultation.created_at&.strftime('%d %b %Y'), consultation.feedback_url]
+        sheet.add_row [consultation.title, consultation.url, consultation.response_deadline&.strftime('%d %b %Y %I:%M %p'),
+                       consultation.department.name, consultation.themes.map(&:name).join(', '), consultation.status, consultation.english_summary_text, consultation.consultation_responses_count, consultation.is_featured, consultation.reading_time, consultation.created_at&.strftime('%d %b %Y'), consultation.feedback_url]
       end
       sheet.column_widths(*size_arr)
     end
@@ -182,7 +184,8 @@ class UserMailer < ApplicationMailer
       xlsx.workbook do |workbook|
         workbook.add_worksheet(name: 'Consultation Responses') do |sheet|
           wrap = workbook.styles.add_style alignment: { wrap_text: true }
-          response_header = ['Consultation Title', 'Category', 'Consultation Response Text', 'Submitted By', 'Responder Email', 'City', 'Phone Number', 'Satisfication Rating', 'Visibility', 'Submitted At', 'Is Verified', 'Source', 'Organisation/Department', 'Designation']
+          response_header = ['Consultation Title', 'Category', 'Consultation Response Text', 'Submitted By', 'Responder Email', 'City',
+                             'Phone Number', 'Satisfication Rating', 'Visibility', 'Submitted At', 'Is Verified', 'Source', 'Organisation/Department', 'Designation']
           question_headers = consultation_responses.last.consultation.response_rounds.last.questions.order(:created_at).pluck(:question_text)
           question_ids = consultation_responses.last.consultation.response_rounds.last.questions.order(:created_at).pluck(:id)
           question_headers.each do |question|
@@ -191,15 +194,17 @@ class UserMailer < ApplicationMailer
           sheet.add_row response_header, b: true
           consultation_responses.each do |consultation_response|
             row_data = [consultation_response.consultation.title, consultation_response.consultation.department.themes.map(&:name).join(', '), consultation_response.response_text.to_plain_text, consultation_response.user ? consultation_response.user.full_name : "#{consultation_response.first_name} #{consultation_response.last_name}", consultation_response.user ? consultation_response.user.email : consultation_response.email, consultation_response.user.present? && consultation_response.user.city.present? ? consultation_response.user.city.name : 'NA', consultation_response.user.present? && consultation_response.user.phone_number.present? ? consultation_response.user.phone_number : 'NA', consultation_response.satisfaction_rating, consultation_response.visibility, consultation_response.platform? ? consultation_response.created_at.localtime.try(:strftime, '%e %b %Y') : consultation_response.responded_at.try(:strftime, '%e %b %Y'), consultation_response.user ? consultation_response.user.confirmed_at? : nil, consultation_response.source, if consultation_response.user.present? && consultation_response.user.organisation.present?
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       consultation_response.user.organisation.name
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     elsif consultation_response.user.present? && consultation_response.user.organization.present?
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       consultation_response.user.organization
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     else
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'NA'
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     end, consultation_response.user.present? && consultation_response.user.designation.present? ? consultation_response.user.designation : 'NA']
+                              consultation_response.user.organisation.name
+                            elsif consultation_response.user.present? && consultation_response.user.organization.present?
+                              consultation_response.user.organization
+                            else
+                              'NA'
+                            end, consultation_response.user.present? && consultation_response.user.designation.present? ? consultation_response.user.designation : 'NA']
             answers = []
             question_ids.each do |id|
-              answers << if consultation_response.answers.present? && answer = consultation_response.answers.find { |ans| ans['question_id'].to_i == id }
+              answers << if consultation_response.answers.present? && answer = consultation_response.answers.find do |ans|
+                ans['question_id'].to_i == id
+              end
                            answer
                          else
                            ''
@@ -210,13 +215,9 @@ class UserMailer < ApplicationMailer
                    k['answer'].map { |sub_question| Question.find(sub_question).question_text }.join(',')
                  else
                    k['answer'].class == Integer ? Question.find(k['answer']).question_text : k['answer']
-                 end}#{if k.empty?
-                         ''
-                       else
+                 end}#{unless k.empty?
                          k.key?('is_other') && k['answer'].present? ? ',' : ' '
-                       end}#{if k.empty?
-                               ''
-                             else
+                       end}#{unless k.empty?
                                k.key?('is_other') ? k['other_option_answer'] : ''
                              end}"
             end
@@ -232,28 +233,32 @@ class UserMailer < ApplicationMailer
       xlsx.workbook do |workbook|
         consultation_responses.last.consultation.response_rounds.order(:created_at).each_with_index do |response_round, index|
           next unless response_round.present?
-          workbook.add_worksheet(name: "Responses - Round #{index + 1}") do |sheet|
-          wrap = workbook.styles.add_style alignment: { wrap_text: true }
-          response_header = ['Consultation Title', 'Category', 'Consultation Response Text', 'Submitted By', 'Responder Email', 'City', 'Phone Number', 'Satisfication Rating', 'Visibility', 'Submitted At', 'Is Verified', 'Source', 'Organisation/Department', 'Designation']
-          question_headers = response_round.questions.order(:created_at).pluck(:question_text)
-          question_ids = response_round.questions.order(:created_at).pluck(:id)
-          question_headers.each do |question|
-            response_header << question
-          end
-          sheet.add_row response_header, b: true
-          consultation_responses.each do |consultation_response|
-            next unless consultation_response.response_round_id == response_round.id
 
-            row_data = [consultation_response.consultation.title, consultation_response.consultation.department.themes.map(&:name).join(', '), consultation_response.response_text.to_plain_text, consultation_response.user ? consultation_response.user.full_name : "#{consultation_response.first_name} #{consultation_response.last_name}", consultation_response.user ? consultation_response.user.email : consultation_response.email, consultation_response.user.present? && consultation_response.user.city.present? ? consultation_response.user.city.name : 'NA', consultation_response.user.present? && consultation_response.user.phone_number.present? ? consultation_response.user.phone_number : 'NA', consultation_response.satisfaction_rating, consultation_response.visibility, consultation_response.created_at.localtime.try(:strftime, '%e %b %Y'), consultation_response.user ? consultation_response.user.confirmed_at? : nil, consultation_response.source, if consultation_response.user.present? && consultation_response.user.organisation.present?
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     consultation_response.user.organisation.name
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   elsif consultation_response.user.present? && consultation_response.user.organization.present?
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     consultation_response.user.organization
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   else
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     'NA'
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   end, consultation_response.user.present? && consultation_response.user.designation.present? ? consultation_response.user.designation : 'NA']
-            answers = []
+          workbook.add_worksheet(name: "Responses - Round #{index + 1}") do |sheet|
+            wrap = workbook.styles.add_style alignment: { wrap_text: true }
+            response_header = ['Consultation Title', 'Category', 'Consultation Response Text', 'Submitted By', 'Responder Email', 'City',
+                               'Phone Number', 'Satisfication Rating', 'Visibility', 'Submitted At', 'Is Verified', 'Source', 'Organisation/Department', 'Designation']
+            question_headers = response_round.questions.order(:created_at).pluck(:question_text)
+            question_ids = response_round.questions.order(:created_at).pluck(:id)
+            question_headers.each do |question|
+              response_header << question
+            end
+            sheet.add_row response_header, b: true
+            consultation_responses.each do |consultation_response|
+              next unless consultation_response.response_round_id == response_round.id
+
+              row_data = [consultation_response.consultation.title, consultation_response.consultation.department.themes.map(&:name).join(', '), consultation_response.response_text.to_plain_text, consultation_response.user ? consultation_response.user.full_name : "#{consultation_response.first_name} #{consultation_response.last_name}", consultation_response.user ? consultation_response.user.email : consultation_response.email, consultation_response.user.present? && consultation_response.user.city.present? ? consultation_response.user.city.name : 'NA', consultation_response.user.present? && consultation_response.user.phone_number.present? ? consultation_response.user.phone_number : 'NA', consultation_response.satisfaction_rating, consultation_response.visibility, consultation_response.created_at.localtime.try(:strftime, '%e %b %Y'), consultation_response.user ? consultation_response.user.confirmed_at? : nil, consultation_response.source, if consultation_response.user.present? && consultation_response.user.organisation.present?
+                                consultation_response.user.organisation.name
+                              elsif consultation_response.user.present? && consultation_response.user.organization.present?
+                                consultation_response.user.organization
+                              else
+                                'NA'
+                              end, consultation_response.user.present? && consultation_response.user.designation.present? ? consultation_response.user.designation : 'NA']
+              answers = []
               question_ids.each do |id|
-                answers << if consultation_response.answers.present? && answer = consultation_response.answers.find { |ans| ans['question_id'].to_i == id }
+                answers << if consultation_response.answers.present? && answer = consultation_response.answers.find do |ans|
+                  ans['question_id'].to_i == id
+                end
                              answer
                            else
                              ''
@@ -264,13 +269,9 @@ class UserMailer < ApplicationMailer
                      k['answer'].map { |sub_question| Question.find(sub_question).question_text }.join(',')
                    else
                      k['answer'].class == Integer ? Question.find(k['answer']).question_text : k['answer']
-                   end}#{if k.empty?
-                           ''
-                         else
+                   end}#{unless k.empty?
                            k.key?('is_other') && k['answer'].present? ? ',' : ' '
-                         end}#{if k.empty?
-                                 ''
-                               else
+                         end}#{unless k.empty?
                                  k.key?('is_other') ? k['other_option_answer'] : ''
                                end}"
               end
@@ -312,7 +313,8 @@ class UserMailer < ApplicationMailer
     xlsx.workbook do |workbook|
       workbook.add_worksheet(name: 'Users') do |sheet|
         center = workbook.styles.add_style alignment: { horizontal: :center, vertical: :center }
-        sheet.add_row ['First Name', 'Last Name', 'Email', 'Points', 'Rank', 'Best Rank', 'Best Rank Type', 'State Rank', 'City', 'City Type', 'Created At', 'Subscribed', 'Role', 'Phone Number', 'Email Verified', 'Signup Through', 'Last Active At', 'Organisation/Department', 'Designation'], b: true
+        sheet.add_row ['First Name', 'Last Name', 'Email', 'Points', 'Rank', 'Best Rank', 'Best Rank Type', 'State Rank', 'City', 'City Type', 'Created At', 'Subscribed', 'Role', 'Phone Number', 'Email Verified', 'Signup Through', 'Last Active At', 'Organisation/Department', 'Designation'],
+                      b: true
         users.each do |user|
           sheet.add_row [user.format_for_csv('first_name'), user.format_for_csv('last_name'), user.email, user.format_for_csv('points'), user.format_for_csv('rank'), user.format_for_csv('best_rank'), user.format_for_csv('best_rank_type'), user.format_for_csv('state_rank'), user.city.present? ? user.city.name : 'NA', user.city.present? ? user.city.location_type : 'NA', user.format_for_csv('created_at').strftime('%d %b %Y'), user.notify_for_new_consultation.present? ? 'true' : 'false', user.role, user.format_for_csv('phone_number'), user.confirmed?, user.provider || 'email', user.format_for_csv('last_activity_at').strftime('%d %b %Y'), if user.organisation.present?
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     user.organisation.name
@@ -442,14 +444,17 @@ class UserMailer < ApplicationMailer
     excel_file = "#{Dir.tmpdir}/consultation-responses-sheet_#{Time.now}.xlsx"
     file_name = "consultations-responses-sheet_#{Time.now}.xlsx"
     xlsx = Axlsx::Package.new
-    response_header = ['Consultation Title', 'Category', 'Consultation Response Text', 'Submitted By', 'Responder Email', 'City', 'Phone Number', 'Satisfication Rating', 'Visibility', 'Submitted At', 'Is Verified', 'Source', 'Organisation/Department', 'Designation']
+    response_header = ['Consultation Title', 'Category', 'Consultation Response Text', 'Submitted By', 'Responder Email', 'City', 'Phone Number',
+                       'Satisfication Rating', 'Visibility', 'Submitted At', 'Is Verified', 'Source', 'Organisation/Department', 'Designation']
     xlsx.workbook do |workbook|
       workbook.add_worksheet(name: 'Consultation Responses') do |sheet|
         wrap = workbook.styles.add_style alignment: { wrap_text: true }
         sheet.add_row response_header, b: true
         size_arr = []
         consultation_list.each do |consultation|
-          next if consultation.response_rounds.last.questions.count != 0 && (question_ids & consultation.response_rounds.last.questions.pluck(:id)).empty?
+          if consultation.response_rounds.last.questions.count != 0 && (question_ids & consultation.response_rounds.last.questions.pluck(:id)).empty?
+            next
+          end
 
           consultation_responses = consultation.responses
           consultation_responses.size.times { size_arr << 22 }
@@ -487,7 +492,9 @@ class UserMailer < ApplicationMailer
   end
 
   def response_text(response, question_ids)
-    response.response_text.to_plain_text.presence || (response.answers && response.answers.detect { |an| question_ids.include? an['question_id'].to_i }&.dig('answer'))
+    response.response_text.to_plain_text.presence || (response.answers && response.answers.detect do |an|
+      question_ids.include? an['question_id'].to_i
+    end&.dig('answer'))
   end
 
   def send_otp(user)
@@ -499,11 +506,22 @@ class UserMailer < ApplicationMailer
       to: user.email,
       template_alias: 'otp-verification',
       template_model: template_model_base.merge!({ name: user.first_name,
-        product_url: Rails.application.config.client_url[:host],
-        otp: otp,
-        otp_first: otp.to_s[0, 3],
-        otp_second: otp.to_s[3, 3]
-      })
+                                                   product_url: Rails.application.config.client_url[:host],
+                                                   otp: otp,
+                                                   otp_first: otp.to_s[0, 3],
+                                                   otp_second: otp.to_s[3, 3] })
+    )
+  end
+
+  def verification_email(user, confirmation_url)
+    @@postmark_client.deliver_with_template(
+      from: @@from_email,
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      template_alias: 'email-verification',
+      template_model: template_model_base.merge!({ name: user.first_name,
+                                                   product_url: Rails.application.config.client_url[:host],
+                                                   confirmation_url: confirmation_url })
     )
   end
 end
