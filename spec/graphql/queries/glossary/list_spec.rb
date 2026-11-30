@@ -26,9 +26,9 @@ RSpec.describe Queries::Glossary::List, type: :graphql do
 
   let(:query) do
     <<~GQL
-      query ListGlossary($page: Int, $perPage: Int) {
-        glossaryList(page: $page, perPage: $perPage) {
-          data { id consultationId }
+      query ListGlossary($page: Int, $perPage: Int, $sort: GlossarySorts, $sortDirection: SortDirections, $searchFilter: String) {
+        glossaryList(page: $page, perPage: $perPage, sort: $sort, sortDirection: $sortDirection, searchFilter: $searchFilter) {
+          data { id consultationId wordindex { word } }
           paging { totalItems }
         }
       }
@@ -49,5 +49,20 @@ RSpec.describe Queries::Glossary::List, type: :graphql do
     result = gql_execute(query, variables: { page: 1, perPage: 1 }, context: {})
 
     expect(result.dig('data', 'glossaryList', 'data').size).to eq(1)
+  end
+
+  it 'sorts by word without crashing' do
+    result = gql_execute(query, variables: { sort: 'word', sortDirection: 'asc' }, context: {})
+
+    expect(result['errors']).to be_nil
+    expect(result.dig('data', 'glossaryList', 'data').size).to eq(1)
+  end
+
+  it 'searches glossary words' do
+    word = mapping.glossary.word.split.last
+    result = gql_execute(query, variables: { searchFilter: word }, context: {})
+
+    expect(result['errors']).to be_nil
+    expect(result.dig('data', 'glossaryList', 'paging', 'totalItems')).to eq(1)
   end
 end
