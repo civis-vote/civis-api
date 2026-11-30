@@ -1,6 +1,5 @@
 ---
-trigger: glob
-globs: **/*.rb, **/*.rake, Rakefile, Gemfile
+trigger: always_on
 ---
 
 # Comment Style
