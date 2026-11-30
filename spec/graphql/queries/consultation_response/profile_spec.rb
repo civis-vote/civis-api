@@ -29,6 +29,8 @@ RSpec.describe Queries::ConsultationResponse::Profile, type: :graphql do
           responseText
           visibility
           user { id }
+          satisfactionRating
+          satisfactionRatingDistribution
         }
       }
     GQL
@@ -58,6 +60,13 @@ RSpec.describe Queries::ConsultationResponse::Profile, type: :graphql do
       expect(result.dig('data', 'consultationResponseProfile', 'id').to_i).to eq(response.id)
       expect(result.dig('data', 'consultationResponseProfile', 'user')).to be_nil
     end
+
+    it 'shows the satisfaction rating as a one-entry distribution' do
+      result = gql_execute(query, variables: variables, context: {})
+
+      expect(result.dig('data', 'consultationResponseProfile', 'satisfactionRating')).to be_nil
+      expect(result.dig('data', 'consultationResponseProfile', 'satisfactionRatingDistribution')).to eq({})
+    end
   end
 
   describe 'when the response is anonymous' do
@@ -80,6 +89,18 @@ RSpec.describe Queries::ConsultationResponse::Profile, type: :graphql do
 
       expect(profile).to be_nil
       expect(result['errors'].first['message']).to eq('User is not authorized to perform this action')
+    end
+
+    it 'shows a rated response as a one-entry distribution' do
+      rated = ConsultationResponse.create!(user: author, consultation: consultation,
+                                           response_round: consultation.response_rounds.last,
+                                           visibility: :anonymous, response_status: :acceptable,
+                                           satisfaction_rating: :satisfied)
+      result = gql_execute(query, variables: { id: rated.id }, context: { current_user: author })
+
+      expect(result.dig('data', 'consultationResponseProfile', 'satisfactionRating')).to eq('satisfied')
+      expect(result.dig('data', 'consultationResponseProfile', 'satisfactionRatingDistribution'))
+        .to eq('satisfied' => 1)
     end
   end
 end
