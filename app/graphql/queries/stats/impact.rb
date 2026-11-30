@@ -2,7 +2,7 @@ module Queries
   module Stats
     class Impact < Queries::BaseQuery
       description "Get impact stats for Civis"
-      type Types::Objects::ImpactStats, null: false
+      type GraphQL::Types::JSON, null: false
 
       def resolve
         consultation_count = ::Consultation.where(status: %i[expired published]).count

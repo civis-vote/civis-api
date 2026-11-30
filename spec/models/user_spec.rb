@@ -161,4 +161,26 @@ RSpec.describe User, type: :model do
       expect(user.confirmation_token).to be_nil
     end
   end
+
+  describe '#confirmation_url' do
+    it 'does not mutate the shared client_url config' do
+      user = described_class.create!(email: Faker::Internet.unique.email, role: :citizen)
+      user.update_column(:confirmation_token, 'a-token')
+      config_before = Rails.application.config.client_url.deep_dup
+
+      user.confirmation_url
+
+      expect(Rails.application.config.client_url).to eq(config_before)
+    end
+
+    it 'embeds the token and encodes the callback url' do
+      user = described_class.create!(email: Faker::Internet.unique.email, role: :citizen)
+      user.update_columns(confirmation_token: 'a-token', callback_url: 'https://www.civis.vote/auth-private?email=')
+
+      url = user.confirmation_url
+
+      expect(url).to include('token=a-token')
+      expect(url).to include(URI.encode_www_form_component('https://www.civis.vote/auth-private?email='))
+    end
+  end
 end
