@@ -151,6 +151,12 @@ class ConsultationResponse < ApplicationRecord
     user_vote
   end
 
+  def satisfaction_rating_distribution
+    return {} unless satisfaction_rating
+
+    { satisfaction_rating => 1 }
+  end
+
   def submit_voice_responses(voice_responses)
     updated_response = []
     voice_responses&.each do |answer|
