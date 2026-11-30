@@ -117,7 +117,10 @@ class User < ApplicationRecord
   }
 
   scope :sort_records, lambda { |sort = "created_at", sort_direction = "asc"|
-    order("#{sort} #{sort_direction}, id asc")
+    return order(id: :asc) if sort.blank?
+
+    direction = sort_direction.to_s.casecmp('desc').zero? ? 'desc' : 'asc'
+    order("#{sort} #{direction}, id asc")
   }
 
   scope :cm_role_filter, lambda { |role_names|

@@ -9,7 +9,12 @@ RSpec.describe Queries::Stats::Impact, type: :graphql do
   let(:query) do
     <<~GQL
       query ImpactStats {
-        impactStats
+        impactStats {
+          consultationCount
+          consultationResponseCount
+          consultationResponseDistinctUsers
+          totalRegisteredUsers
+        }
       }
     GQL
   end
@@ -29,9 +34,10 @@ RSpec.describe Queries::Stats::Impact, type: :graphql do
   end
 
   it 'counts consultations, responses, distinct responders and users' do
-    expect(stats[:consultation_count]).to eq(1)
-    expect(stats[:consultation_response_count]).to eq(1)
-    expect(stats[:consultation_response_distinct_users]).to eq(1)
-    expect(stats[:total_registered_users]).to eq(1)
+    expect(result['errors']).to be_nil
+    expect(stats['consultationCount']).to eq(1)
+    expect(stats['consultationResponseCount']).to eq(1)
+    expect(stats['consultationResponseDistinctUsers']).to eq(1)
+    expect(stats['totalRegisteredUsers']).to eq(1)
   end
 end

@@ -136,4 +136,29 @@ RSpec.describe User, type: :model do
       expect(phone_user.confirmed_at).to be_nil
     end
   end
+
+  describe '#send_email_verification' do
+    it 'generates a token and emails the confirmation link' do
+      user = described_class.create!(email: Faker::Internet.unique.email, role: :citizen)
+      mailer = double(deliver_now: true)
+      allow(UserMailer).to receive(:verification_email).and_return(mailer)
+
+      user.send_email_verification
+
+      expect(user.reload.confirmation_token).to be_present
+      expect(UserMailer).to have_received(:verification_email).with(user, user.confirmation_url)
+    end
+  end
+
+  describe '#confirm' do
+    it 'confirms the user and clears the token' do
+      user = described_class.create!(email: Faker::Internet.unique.email, role: :citizen)
+      user.update_column(:confirmation_token, 'a-token')
+
+      user.confirm
+
+      expect(user.reload.confirmed_at).to be_present
+      expect(user.confirmation_token).to be_nil
+    end
+  end
 end

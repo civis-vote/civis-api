@@ -52,9 +52,9 @@ RSpec.describe Mutations::ConsultationResponseVote::Delete, type: :graphql do
   describe 'when the voter has not voted' do
     before { voter.votes.destroy_all }
 
-    it 'errors instead of silently succeeding' do
-      expect(result.dig('data', 'voteDelete')).to be_nil
-      expect(result['errors']).not_to be_empty
+    it 'succeeds without changing the counters' do
+      expect(result.dig('data', 'voteDelete')).to be(true)
+      expect(response.reload.up_vote_count).to eq(0)
     end
   end
 

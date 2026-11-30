@@ -45,7 +45,7 @@ class ConsultationResponse < ApplicationRecord
                                     message: 'has already submitted a response for this round',
                                     unless: proc { |_user| user_id.blank? }
   validate :response_not_already_submitted, on: :create,
-                                           if: -> { self[:phone_number].present? || email.present? }
+                                            if: -> { self[:phone_number].present? || email.present? }
   belongs_to :template, class_name: "ConsultationResponse", optional: true, counter_cache: :templates_count
   has_many :template_children, class_name: "ConsultationResponse", foreign_key: "template_id"
   has_many :up_votes, -> { up }, class_name: "ConsultationResponseVote"
@@ -80,7 +80,9 @@ class ConsultationResponse < ApplicationRecord
   }
 
   scope :sort_records, lambda { |sort = "created_at", sort_direction = "asc"|
-    order("consultation_responses.#{sort} #{sort_direction}")
+    direction = sort_direction.to_s.casecmp('desc').zero? ? 'desc' : 'asc'
+    column = %w[created_at up_vote_count down_vote_count templates_count].include?(sort.to_s) ? sort : 'created_at'
+    order("consultation_responses.#{column} #{direction}")
   }
 
   scope :published_consultation, lambda {
@@ -301,7 +303,11 @@ class ConsultationResponse < ApplicationRecord
   end
 
   def phone_number
-    user.present? && user.phone_number.present? ? user.phone_number : (self[:phone_number].presence ? "+#{self[:phone_number]}" : 'NA')
+    if user.present? && user.phone_number.present?
+      user.phone_number
+    else
+      (self[:phone_number].presence ? "+#{self[:phone_number]}" : 'NA')
+    end
   end
 
   def is_verified

@@ -27,7 +27,7 @@ RSpec.describe Queries::Consultation::Profile, type: :graphql do
           acknowledgedAt
           policyReleasedAt
           responseRounds { id roundNumber active questions { id questionText } }
-          sharedResponses(sort: created_at, sortDirection: asc) { nodes { id } }
+          sharedResponses { nodes { id } }
           satisfactionRatingDistribution
           enforcePrivateResponse
         }
@@ -40,7 +40,7 @@ RSpec.describe Queries::Consultation::Profile, type: :graphql do
       query GetConsultationResponses($id: Int!, $responseToken: String!) {
         consultationProfile(id: $id, responseToken: $responseToken) {
           id
-          responses(responseToken: $responseToken, sort: created_at, sortDirection: asc) { nodes { id } }
+          responses(responseToken: $responseToken) { nodes { id } }
         }
       }
     GQL

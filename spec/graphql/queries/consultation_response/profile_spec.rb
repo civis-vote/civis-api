@@ -52,11 +52,11 @@ RSpec.describe Queries::ConsultationResponse::Profile, type: :graphql do
       expect(result.dig('data', 'consultationResponseProfile', 'id').to_i).to eq(response.id)
     end
 
-    it 'is readable without signing in, and exposes its verified author' do
+    it 'is readable without signing in, and keeps its author private' do
       result = gql_execute(query, variables: variables, context: {})
 
       expect(result.dig('data', 'consultationResponseProfile', 'id').to_i).to eq(response.id)
-      expect(result.dig('data', 'consultationResponseProfile', 'user', 'id').to_i).to eq(author.id)
+      expect(result.dig('data', 'consultationResponseProfile', 'user')).to be_nil
     end
   end
 

@@ -1,14 +1,24 @@
 module Auth
   module User
     extend ActiveSupport::Concern
+
     # The Following is required for access_token creation
     def generate_token(type: 'access')
       exp = type == 'access' ? (Time.now + 2.hours).to_i : (Time.now + 6.month).to_i
       payload = { user_id: id, iat: Time.now.to_i, exp: }
-      secret_token = Rails.application.credentials.dig(:auth, "#{type}_token_secret".to_sym)
+      secret_token = Rails.application.credentials.dig(:auth, :"#{type}_token_secret")
       token = JWT.encode(payload, secret_token)
       api_tokens.create!(token:)
       token
+    end
+
+    def send_email_verification
+      update!(confirmation_token: SecureRandom.uuid)
+      UserMailer.verification_email(self, confirmation_url).deliver_now
+    end
+
+    def confirm
+      update_columns(confirmed_at: Time.current, confirmation_token: nil, updated_at: Time.current)
     end
 
     def create_otp_request(status = :cancelled, delivery_channel: :email)

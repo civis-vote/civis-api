@@ -2,7 +2,8 @@ require 'rails_helper'
 
 RSpec.describe Mutations::Auth::ConfirmEmail, type: :graphql do
   let(:user) do
-    User.create!(email: 'confirm.me@example.com', role: :citizen).tap do |user|
+    User.create!(first_name: 'Confirm', last_name: 'User', email: 'confirm.me@example.com',
+                 password: 'Password@123', role: :citizen).tap do |user|
       user.update_column(:confirmation_token, 'real-token')
     end
   end
@@ -18,12 +19,16 @@ RSpec.describe Mutations::Auth::ConfirmEmail, type: :graphql do
   let(:variables) { { confirmationToken: user.confirmation_token } }
   let(:result) { gql_execute(query, variables: variables, context: {}) }
 
-  # Documents a gap: Devise :confirmable is not enabled, so User#confirm does not
-  # exist and the mutation 500s even with a valid token.
-  it 'finds the user by token but fails to confirm them' do
-    expect(result.dig('data', 'authConfirmEmail')).to be_nil
-    expect(result['errors'].first['message']).to include('confirm')
-    expect(user.reload.confirmed_at).to be_nil
+  before do
+    mailer = double(deliver_now: true)
+    allow(UserMailer).to receive(:verification_email).and_return(mailer)
+  end
+
+  it 'confirms the user and issues an access token' do
+    expect(result['errors']).to be_nil
+    expect(result.dig('data', 'authConfirmEmail', 'accessToken')).to be_present
+    expect(user.reload.confirmed_at).to be_present
+    expect(user.reload.confirmation_token).to be_nil
   end
 
   describe 'with an unknown token' do
