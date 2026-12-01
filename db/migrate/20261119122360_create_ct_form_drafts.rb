@@ -19,7 +19,7 @@ class CreateCtFormDrafts < ActiveRecord::Migration[8.1]
     execute <<~SQL
       INSERT INTO cm_cron_jobs (name, cron_string, command, status, created_at, updated_at)
       SELECT 'Clean expired form drafts', '@daily',
-             'bin/rails runner "CtFormDraft.where(''expiry_at <= ?'', Time.current).destroy_all"',
+             'bin/rails runner "Catalyst::FormDraft.where(''expiry_at <= ?'', Time.current).destroy_all"',
              1, NOW(), NOW()
       WHERE NOT EXISTS (SELECT 1 FROM cm_cron_jobs WHERE name = 'Clean expired form drafts')
     SQL

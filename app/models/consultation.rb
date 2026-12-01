@@ -28,7 +28,7 @@ class Consultation < ApplicationRecord
 
   include Paginator
   include Scorable::Consultation
-  include CmAdmin::Consultation
+  include Catalyst::Admin::Consultation
 
   has_rich_text :summary
   has_rich_text :response_submission_message

@@ -91,7 +91,7 @@ class Constant < ApplicationRecord
     "Youth participation"
   ].freeze
 
-  include CmAdmin::Constant
+  include Catalyst::Admin::Constant
   include Paginator
 
   has_many :children, class_name: "Constant", foreign_key: "parent_id"

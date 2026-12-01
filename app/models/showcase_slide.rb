@@ -3,7 +3,7 @@ class ShowcaseSlide < ApplicationRecord
 
   include Attachable
   include Trackable
-  include CmAdmin::ShowcaseSlide
+  include Catalyst::Admin::ShowcaseSlide
 
   enum :status, %i[draft published archived]
 

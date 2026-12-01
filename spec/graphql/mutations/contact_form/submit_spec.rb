@@ -33,11 +33,11 @@ RSpec.describe Mutations::ContactForm::Submit, type: :graphql do
 
   describe 'contactFormSubmit mutation' do
     it 'sends an email to info@civis.vote with the contact form details' do
-      expect(CmAdmin).to receive(:send_email).with(
+      expect(Catalyst).to receive(:send_email).with(
         hash_including(
           to: 'info@civis.vote',
           subject: 'New contact form submission from John Doe',
-          partial_file_path: 'cm_admin/mailers/contact_form/contact_form_email',
+          partial_file_path: 'catalyst/mailers/contact_form/contact_form_email',
           partial_locals: hash_including(
             name: 'John Doe',
             phone_number: '1234567890',
@@ -57,7 +57,7 @@ RSpec.describe Mutations::ContactForm::Submit, type: :graphql do
     it 'does not require optional fields' do
       variables[:contactForm] = { name: 'Jane Doe', message: 'Interested in joining.' }
 
-      expect(CmAdmin).to receive(:send_email).with(
+      expect(Catalyst).to receive(:send_email).with(
         hash_including(
           to: 'info@civis.vote',
           partial_locals: hash_including(name: 'Jane Doe', message: 'Interested in joining.')
@@ -81,7 +81,7 @@ RSpec.describe Mutations::ContactForm::Submit, type: :graphql do
     end
 
     it 'accepts submissions from the bare domain' do
-      expect(CmAdmin).to receive(:send_email).with(hash_including(to: 'info@civis.vote'))
+      expect(Catalyst).to receive(:send_email).with(hash_including(to: 'info@civis.vote'))
 
       submit_response = CivisApiSchema.execute(
         query,
@@ -93,7 +93,7 @@ RSpec.describe Mutations::ContactForm::Submit, type: :graphql do
     end
 
     it 'accepts submissions from the api domain' do
-      expect(CmAdmin).to receive(:send_email).with(hash_including(to: 'info@civis.vote'))
+      expect(Catalyst).to receive(:send_email).with(hash_including(to: 'info@civis.vote'))
 
       submit_response = CivisApiSchema.execute(
         query,
@@ -105,7 +105,7 @@ RSpec.describe Mutations::ContactForm::Submit, type: :graphql do
     end
 
     it 'accepts submissions from the staging api domain' do
-      expect(CmAdmin).to receive(:send_email).with(hash_including(to: 'info@civis.vote'))
+      expect(Catalyst).to receive(:send_email).with(hash_including(to: 'info@civis.vote'))
 
       submit_response = CivisApiSchema.execute(
         query,
@@ -117,7 +117,7 @@ RSpec.describe Mutations::ContactForm::Submit, type: :graphql do
     end
 
     it 'accepts submissions from any subdomain of an allowed domain' do
-      expect(CmAdmin).to receive(:send_email).with(hash_including(to: 'info@civis.vote'))
+      expect(Catalyst).to receive(:send_email).with(hash_including(to: 'info@civis.vote'))
 
       submit_response = CivisApiSchema.execute(
         query,

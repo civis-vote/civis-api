@@ -1,5 +1,5 @@
 class Wordindex < ApplicationRecord
-  include CmAdmin::Wordindex
+  include Catalyst::Admin::Wordindex
 
   validates :word, presence: true
 

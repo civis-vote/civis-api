@@ -8,5 +8,5 @@ I18n.backend = I18n::Backend::Chain.new(
 I18n::Backend::ActiveRecord.configure do |config|
   config.cache_translations = true # defaults to false
   # config.cleanup_with_destroy = true # defaults to false
-  config.scope = 'cm_admin' # defaults to nil, won't be used
+  config.scope = 'catalyst' # defaults to nil, won't be used
 end

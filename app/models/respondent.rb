@@ -2,7 +2,7 @@ class Respondent < ApplicationRecord
   has_paper_trail
 
   include Paginator
-  include CmAdmin::Respondent
+  include Catalyst::Admin::Respondent
 
   belongs_to :user
   belongs_to :response_round
@@ -106,7 +106,7 @@ class Respondent < ApplicationRecord
 
     def create_user_record(email, confirmed_at, current_user)
       user_record = User.invite!({ email: email, skip_invitation: true,
-                                   confirmed_at: confirmed_at, cm_role_id: ::CmRole.find_by(name: 'Citizen')&.id },
+                                   confirmed_at: confirmed_at, ct_role_id: ::Catalyst::Role.find_by(name: 'Citizen')&.id },
                                  current_user)
       user_record.invitation_sent_at = confirmed_at
       @raw_token = user_record.raw_invitation_token

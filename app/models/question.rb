@@ -2,7 +2,7 @@ class Question < ApplicationRecord
   acts_as_paranoid
   has_paper_trail
 
-  include CmAdmin::Question
+  include Catalyst::Admin::Question
 
   belongs_to :parent, class_name: "Question", optional: true
   belongs_to :response_round, optional: true

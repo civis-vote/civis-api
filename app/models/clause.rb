@@ -2,7 +2,7 @@ class Clause < ApplicationRecord
   has_paper_trail
 
   include Paginator
-  include CmAdmin::Clause
+  include Catalyst::Admin::Clause
 
   belongs_to :consultation
   belongs_to :clause_type, class_name: 'Constant', optional: true

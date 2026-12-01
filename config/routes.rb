@@ -15,13 +15,13 @@ Rails.application.routes.draw do
     post 'validate_credentials', to: 'users/sessions#validate_credentials'
   end
 
-  mount CmAdmin::Engine => '/cm_admin'
+  mount Catalyst::Engine => '/cm_admin'
 
   authenticate :user, ->(u) { u.role?('admin') || u.role?('super_admin') } do
     mount Sidekiq::Web => '/sidekiq'
   end
 
-  root 'cm_admin/static#index'
+  root 'catalyst/static#index'
 
   get :health, to: 'application#health'
 

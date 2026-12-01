@@ -2,14 +2,14 @@ module PromptService
   PROMPTS_DIR = Rails.root.join('config/prompts').freeze
 
   class << self
-    # Fetch a prompt template from CmPlatformSetting by slug.
+    # Fetch a prompt template from Catalyst::PlatformSetting by slug.
     # Optionally interpolate variables passed as a hash.
     #
     # Example:
     #   PromptService.get('agent-clause-table-prompt')
     #   PromptService.get('agent-draft-summariser-prompt', title: consultation.title)
     def get(slug, variables = {})
-      template = CmPlatformSetting.find_by(slug: slug)&.value
+      template = Catalyst::PlatformSetting.find_by(slug: slug)&.value
       return nil unless template
 
       interpolate(template, variables)
