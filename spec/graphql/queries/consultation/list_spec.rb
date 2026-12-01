@@ -36,7 +36,7 @@ RSpec.describe Queries::Consultation::List, type: :graphql do
   let!(:published) { create_consultation(status: :published, visibility: :public_consultation, published_at: 5.days.ago) }
   let!(:private_one) { create_consultation(status: :published, visibility: :private_consultation, organisation: organisation) }
   let!(:in_other_department) { create_consultation(status: :published, department: other_department) }
-  let!(:with_theme) { create_consultation(status: :published, theme: theme) }
+  let!(:with_theme) { create_consultation(status: :published, themes: [theme]) }
   let!(:featured_one) { create_consultation(status: :published, is_featured: true) }
   let!(:searchable) { create_consultation(status: :published, title: 'Waste management rules') }
   let!(:submitted_one) { create_consultation(status: :submitted) }
@@ -44,7 +44,7 @@ RSpec.describe Queries::Consultation::List, type: :graphql do
   let(:query) do
     <<~GQL
       query ListConsultations(
-        $statusFilter: String, $departmentFilter: Int, $themeFilter: Int,
+        $statusFilter: String, $departmentFilter: Int, $themeFilter: [Int!],
         $featuredFilter: Boolean, $searchFilter: String, $sort: ConsultationSorts,
         $sortDirection: SortDirections, $page: Int, $perPage: Int
       ) {
@@ -85,7 +85,7 @@ RSpec.describe Queries::Consultation::List, type: :graphql do
     end
 
     it 'filters by theme' do
-      variables[:themeFilter] = theme.id
+      variables[:themeFilter] = [theme.id]
       expect(listed_ids).to eq([with_theme.id])
     end
 
