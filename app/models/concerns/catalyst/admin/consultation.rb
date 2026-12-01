@@ -326,7 +326,7 @@ module Catalyst
             form_field :url, input_type: :string
             alert_box header: 'Time Zone Notice', type: :info,
                       body: 'Times are displayed and stored in India Standard Time (IST, UTC+5:30).'
-            form_field :response_deadline, input_type: :date_time, timezone: 'Asia/Kolkata'
+            form_field :response_deadline, input_type: :datetime, timezone: 'Asia/Kolkata'
             form_field :review_type, input_type: :single_select, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
             form_field :question_flow, input_type: :single_select
             form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
@@ -371,7 +371,7 @@ module Catalyst
             form_field :url, input_type: :string
             alert_box header: 'Time Zone Notice', type: :info,
                       body: 'Times are displayed and stored in India Standard Time (IST, UTC+5:30).'
-            form_field :response_deadline, input_type: :date_time, timezone: 'Asia/Kolkata'
+            form_field :response_deadline, input_type: :datetime, timezone: 'Asia/Kolkata'
             form_field :review_type, input_type: :single_select, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
             form_field :question_flow, input_type: :single_select
             form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
@@ -403,11 +403,11 @@ module Catalyst
           end
 
           section 'Timeline' do
-            form_field :feedback_submitted_at, input_type: :date_time, label: 'Feedback Submitted At',
+            form_field :feedback_submitted_at, input_type: :datetime, label: 'Feedback Submitted At',
                                                timezone: 'Asia/Kolkata',
                                                helper_text: 'Auto-filled when the feedback report emails are sent on expiry. Can be edited if needed.'
-            form_field :acknowledged_at, input_type: :date_time, label: 'Acknowledged At', timezone: 'Asia/Kolkata'
-            form_field :policy_released_at, input_type: :date_time, label: 'Policy Released At', timezone: 'Asia/Kolkata'
+            form_field :acknowledged_at, input_type: :datetime, label: 'Acknowledged At', timezone: 'Asia/Kolkata'
+            form_field :policy_released_at, input_type: :datetime, label: 'Policy Released At', timezone: 'Asia/Kolkata'
           end
         end
       end

@@ -121,18 +121,20 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe '#verify_otp' do
+  describe 'OTP channel verification' do
     it 'sets confirmed_at for email OTPs' do
       unconfirmed = described_class.create!(email: Faker::Internet.unique.email, role: :citizen)
-      otp = unconfirmed.create_otp_request(delivery_channel: :email)
-      expect(unconfirmed.verify_otp(otp.otp.to_s)).to be true
+      Catalyst::OtpRequest.generate!(user: unconfirmed, delivery_channel: :email)
+      otp = unconfirmed.otp_requests.active.last.otp.to_s
+      expect(Catalyst::OtpRequest.verify?(user: unconfirmed, otp: otp)).to be true
       expect(unconfirmed.reload.confirmed_at).to be_present
     end
 
     it 'sets phone_verified_at for phone OTPs' do
       phone_user = described_class.create!(phone_number: '+919876501234', role: :citizen)
-      otp = phone_user.create_otp_request(delivery_channel: :phone)
-      expect(phone_user.verify_otp(otp.otp.to_s)).to be true
+      Catalyst::OtpRequest.generate!(user: phone_user, delivery_channel: :phone)
+      otp = phone_user.otp_requests.active.last.otp.to_s
+      expect(Catalyst::OtpRequest.verify?(user: phone_user, otp: otp)).to be true
       expect(phone_user.reload.phone_verified_at).to be_present
       expect(phone_user.confirmed_at).to be_nil
     end

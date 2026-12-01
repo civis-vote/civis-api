@@ -72,6 +72,10 @@ module Catalyst
       [['Yes', true], ['No', false]]
     end
 
+    def department_approval_filter_options(_ = nil, _ = nil)
+      [['Approved', true], ['Not Approved', false]]
+    end
+
     def select_options_for_blog_category(_ = nil, _ = nil)
       ::BlogCategory.order(:name).pluck(:name, :id)
     end

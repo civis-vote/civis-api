@@ -13,7 +13,7 @@ module Catalyst
           page_title 'Organisations'
 
           filter %i[name], :search, placeholder: 'Search'
-          filter :active, :single_select, collection: [['Yes', true], ['No', false]]
+          filter :active, :single_select, helper_method: :ct_boolean_filter_options
 
           column :id
           column :name
