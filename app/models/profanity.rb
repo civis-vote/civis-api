@@ -1,6 +1,6 @@
 class Profanity < ApplicationRecord
   include Paginator
-  include CmAdmin::Profanity
+  include Catalyst::Admin::Profanity
 
   validates :profane_word, presence: true
 

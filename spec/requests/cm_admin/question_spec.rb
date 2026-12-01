@@ -14,14 +14,14 @@ RSpec.describe "Question admin", type: :request do
   end
   let(:question) { questions.first }
 
-  before { cm_admin_sign_in }
+  before { catalyst_sign_in }
 
   it "shows a question" do
-    expect(cm_admin_show(question)).to have_field(:question_text).with_value(question.question_text)
+    expect(catalyst_show(question)).to have_field(:question_text).with_value(question.question_text)
   end
 
   it "lists the questions of a response round through the collection route" do
-    cm_admin_request(:get, cm_admin_path(Question, :response_round_questions),
+    catalyst_request(:get, catalyst_path(Question, :response_round_questions),
                      params: { response_round_id: response_round.id, format: :json })
 
     expect(response).to have_http_status(:ok)
@@ -29,7 +29,7 @@ RSpec.describe "Question admin", type: :request do
   end
 
   it "edits a question" do
-    expect(cm_admin_update(question, question_text: "Do you back this?")).to succeed
+    expect(catalyst_update(question, question_text: "Do you back this?")).to succeed
     expect(question.reload.question_text).to eq("Do you back this?")
   end
 end

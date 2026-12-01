@@ -1,6 +1,6 @@
 FactoryBot.define do
-  factory :cm_permission do
-    cm_role
+  factory :ct_permission, class: "Catalyst::Permission" do
+    ct_role
     action_name { 'index' }
     ar_model_name { 'Wordindex' }
     scope_name { 'all' }

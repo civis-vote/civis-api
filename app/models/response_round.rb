@@ -1,7 +1,7 @@
 class ResponseRound < ApplicationRecord
   has_paper_trail
 
-  include CmAdmin::ResponseRound
+  include Catalyst::Admin::ResponseRound
 
   belongs_to :consultation, optional: true
 

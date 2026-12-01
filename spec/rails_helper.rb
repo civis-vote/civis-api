@@ -8,8 +8,8 @@ abort("The Rails environment is running in production mode!") if Rails.env.produ
 # that will avoid rails generators crashing because migrations haven't been run yet
 # return unless Rails.env.test?
 require 'rspec/rails'
-# cm-admin helpers and matchers for every request spec. Build its CSS first: bin/rails test:prepare.
-require 'cm_admin/testing/rspec'
+# catalyst helpers and matchers for every request spec. Build its CSS first: bin/rails test:prepare.
+require 'catalyst/testing/rspec'
 require 'fabrication'
 # Add additional requires below this line. Rails is not loaded until this point!
 
@@ -37,9 +37,9 @@ rescue ActiveRecord::PendingMigrationError => e
 end
 # Mirror the app's Authentication concern: admin requests run with Current.user set to the
 # signed-in user, and several models stamp created_by and points from it while records are built.
-# Included below, after the gem's own configure block, so this cm_admin_sign_in takes precedence.
-module CmAdminCurrentUserExtension
-  def cm_admin_sign_in(*args, **options)
+# Included below, after the gem's own configure block, so this catalyst_sign_in takes precedence.
+module CatalystCurrentUserExtension
+  def catalyst_sign_in(*args, **options)
     user = super
     Current.user = user
     user
@@ -73,7 +73,7 @@ RSpec.configure do |config|
   end
 
   # Sidekiq::Cron registers schedules in Redis, which the test suite does not run.
-  # CmCronJob#schedule_job fires on every save, so stub the registry instead of needing
+  # Catalyst::CronJob#schedule_job fires on every save, so stub the registry instead of needing
   # a Redis connection in CI.
   config.before(:suite) do
     Sidekiq::Cron::Job.singleton_class.class_eval do
@@ -112,5 +112,5 @@ RSpec.configure do |config|
   config.include GraphqlRequestHelpers, type: :request
   config.include GraphqlSchemaHelpers, type: :graphql
 
-  config.include CmAdminCurrentUserExtension, type: :request
+  config.include CatalystCurrentUserExtension, type: :request
 end

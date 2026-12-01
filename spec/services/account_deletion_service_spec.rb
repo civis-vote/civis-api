@@ -49,7 +49,7 @@ RSpec.describe AccountDeletionService do
   let!(:notification_setting) { NotificationSetting.create!(user: user, on_new_consultation: true) }
   let!(:respondent) { Respondent.create!(user: user, response_round: consultation.response_rounds.first) }
   let!(:user_count) { UserCount.create!(user_id: user.id, profanity_count: 2) }
-  let!(:ct_page_view) { CtPageView.create!(owner: user, name: 'Default view', ar_model_name: 'User') }
+  let!(:ct_page_view) { Catalyst::PageView.create!(owner: user, name: 'Default view', ar_model_name: 'User') }
 
   let!(:created_consultation) do
     c = Consultation.create!(title: "Created consultation #{SecureRandom.hex(4)}", department: department,
@@ -89,17 +89,17 @@ RSpec.describe AccountDeletionService do
     s
   end
   let!(:created_support_ticket) do
-    t = CmSupportTicket.new(name: 'Ticket', description: 'Support needed')
+    t = Catalyst::SupportTicket.new(name: 'Ticket', description: 'Support needed')
     t.save!(validate: false)
     t.update_column(:created_by_id, user.id)
     t
   end
   let!(:created_platform_setting) do
-    CmPlatformSetting.create!(name: "Setting #{SecureRandom.hex(4)}", slug: "setting_#{SecureRandom.hex(4)}", created_by: user)
+    Catalyst::PlatformSetting.create!(name: "Setting #{SecureRandom.hex(4)}", slug: "setting_#{SecureRandom.hex(4)}", created_by: user)
   end
 
   let!(:api_token) { user.api_tokens.create!(token_type: :access, token: SecureRandom.hex(16), name: 'Test Token') }
-  let!(:otp_request) { OtpRequest.create!(user: user, otp: 123_456) }
+  let!(:otp_request) { Catalyst::OtpRequest.create!(user: user, otp: 123_456) }
   let!(:profile_picture) do
     user.profile_picture.attach(io: StringIO.new('avatar'), filename: 'avatar.png', content_type: 'image/png')
     user.profile_picture
@@ -214,7 +214,7 @@ RSpec.describe AccountDeletionService do
       expect(NotificationSetting.where(user_id: user.id)).to be_empty
       expect(Respondent.where(user_id: user.id)).to be_empty
       expect(UserCount.where(user_id: user.id)).to be_empty
-      expect(CtPageView.where(owner: user)).to be_empty
+      expect(Catalyst::PageView.where(owner: user)).to be_empty
     end
 
     it 'nullifies invited_by references on users invited by the deleted user' do
@@ -252,8 +252,8 @@ RSpec.describe AccountDeletionService do
       service.call
 
       expect(User.exists?(user.id)).to be false
-      expect(OtpRequest.where(user_id: user.id)).to be_empty
-      expect(ApiToken.where(user_id: user.id)).to be_empty
+      expect(Catalyst::OtpRequest.where(user_id: user.id)).to be_empty
+      expect(Catalyst::ApiToken.where(user_id: user.id)).to be_empty
       expect(ActiveStorage::Attachment.where(record_type: 'User', record_id: user.id)).to be_empty
     end
 

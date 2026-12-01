@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe OtpRequest, type: :model do
+RSpec.describe Catalyst::OtpRequest, type: :model do
   let(:user) { User.create!(email: Faker::Internet.unique.email, role: :citizen) }
 
   describe '.delivery_channel_for' do

@@ -8,6 +8,6 @@ FactoryBot.define do
     phone_number { "+9198#{Array.new(8) { rand(10) }.join}" }
 
     city { association :location, location_type: :city }
-    cm_role
+    ct_role
   end
 end

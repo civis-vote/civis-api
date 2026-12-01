@@ -1,6 +1,6 @@
 class GlossaryWordConsultationMapping < ApplicationRecord
   include Paginator
-  include CmAdmin::GlossaryWordConsultationMapping
+  include Catalyst::Admin::GlossaryWordConsultationMapping
 
   validates :consultation_id, presence: true
   validates :glossary_id, presence: true

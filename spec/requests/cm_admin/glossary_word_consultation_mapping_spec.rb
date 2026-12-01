@@ -17,22 +17,22 @@ RSpec.describe "Glossary consultation word admin", type: :request do
   end
   let(:mapping) { mappings.first }
 
-  before { cm_admin_sign_in }
+  before { catalyst_sign_in }
 
   describe "index" do
     it "lists glossary consultation words" do
-      expect(cm_admin_index(GlossaryWordConsultationMapping)).to list_records(*mappings)
+      expect(catalyst_index(GlossaryWordConsultationMapping)).to list_records(*mappings)
     end
   end
 
   it "shows a glossary consultation word" do
-    expect(cm_admin_show(mapping)).to have_field(:glossary_word).with_value(mapping.glossary.word)
+    expect(catalyst_show(mapping)).to have_field(:glossary_word).with_value(mapping.glossary.word)
   end
 
   # The form only declares consultation_id, so a mapping created through it has no word
   # and fails the glossary presence validation. Mappings are otherwise managed elsewhere.
   it "cannot create a mapping without a word through the form" do
-    expect(cm_admin_create(GlossaryWordConsultationMapping, consultation_id: consultation.id))
+    expect(catalyst_create(GlossaryWordConsultationMapping, consultation_id: consultation.id))
       .to have_validation_error(:glossary)
   end
 
@@ -40,7 +40,7 @@ RSpec.describe "Glossary consultation word admin", type: :request do
     other = Consultation.create!(title: "Other #{SecureRandom.hex(4)}", department: department,
                                  response_deadline: 10.days.from_now, question_flow: :question_list)
 
-    expect(cm_admin_update(mapping, consultation_id: other.id)).to succeed
+    expect(catalyst_update(mapping, consultation_id: other.id)).to succeed
     expect(mapping.reload.consultation).to eq(other)
   end
 end

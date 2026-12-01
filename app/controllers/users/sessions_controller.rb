@@ -2,11 +2,11 @@
 
 module Users
   class SessionsController < Devise::SessionsController
-    layout 'cm_session'
-    helper CmAdmin::ViewHelpers
+    layout 'ct_session'
+    helper Catalyst::ViewHelpers
 
     def validate_email
-      warden.authenticate!(:cm_admin_authenticatable)
+      warden.authenticate!(:catalyst_authenticatable)
     end
 
     def new
@@ -16,7 +16,7 @@ module Users
     end
 
     def validate_credentials
-      CmAdmin.config.auth_method == :password ? validate_password : validate_otp
+      Catalyst.config.auth_method == :password ? validate_password : validate_otp
     end
 
     def validate_otp
@@ -27,7 +27,7 @@ module Users
         flash[:success] = 'Logged in successfully'
         user.update(last_active_at: Time.current) if user.last_active_at&.to_date != Date.today
 
-        redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
+        redirect_to current_user&.ct_role&.default_redirect_path || '/cm_admin/users'
       else
         flash[:alert] = 'Invalid OTP'
         redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
@@ -42,7 +42,7 @@ module Users
         flash[:success] = 'Logged in successfully'
         user.update(last_active_at: Time.current) if user.last_active_at&.to_date != Date.today
 
-        redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
+        redirect_to current_user&.ct_role&.default_redirect_path || '/cm_admin/users'
       else
         flash[:alert] = 'Invalid password'
         redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
@@ -52,7 +52,7 @@ module Users
     def resend_otp
       user = find_user_by_identifier
       if user.present?
-        otp_request = user.create_otp_request(delivery_channel: OtpRequest.delivery_channel_for(identifier_value))
+        otp_request = user.create_otp_request(delivery_channel: Catalyst::OtpRequest.delivery_channel_for(identifier_value))
         if otp_request.errors.any?
           flash[:alert] = otp_request.errors.full_messages.join(', ')
         else
@@ -71,7 +71,7 @@ module Users
     private
 
     def find_user_by_identifier
-      CmAdmin.config.user_lookup.call(identifier_value)
+      Catalyst.config.user_lookup.call(identifier_value)
     end
 
     def identifier_value

@@ -24,32 +24,32 @@ puts '---> Importing Point Scale'
 Rake::Task['import_records_from_csv:point_scale'].invoke('')
 Rake::Task['import_records_from_csv:point_scale'].reenable
 
-puts '---> Creating CmRoles'
-admin_role = CmRole.find_or_create_by!(name: 'Admin')
-CmRole.find_or_create_by!(name: 'Citizen')
-organisation_employee_role = CmRole.find_or_create_by!(name: User::ORGANISATION_EMPLOYEE_ROLE_NAME)
+puts '---> Creating CtRoles'
+admin_role = Catalyst::Role.find_or_create_by!(name: 'Admin')
+Catalyst::Role.find_or_create_by!(name: 'Citizen')
+organisation_employee_role = Catalyst::Role.find_or_create_by!(name: User::ORGANISATION_EMPLOYEE_ROLE_NAME)
 
 puts '---> Giving Access to admin'
-models = CmAdmin.config.included_models.map(&:to_s).freeze
+models = Catalyst.config.included_models.map(&:to_s).freeze
 models.each do |model|
-  cm_model = CmAdmin::Model.find_by(name: model)
-  next if cm_model.blank?
+  ct_model = Catalyst::Model.find_by(name: model)
+  next if ct_model.blank?
 
-  available_actions = cm_model.available_actions.map(&:name)
+  available_actions = ct_model.available_actions.map(&:name)
   available_actions.each do |action|
-    admin_role.cm_permissions.find_or_create_by(action_name: action, ar_model_name: model, scope_name: 'all')
+    admin_role.ct_permissions.find_or_create_by(action_name: action, ar_model_name: model, scope_name: 'all')
   end
 end
 
-if admin_role.cm_permissions.none?
-  puts '!! Admin permissions were not created — cm-admin skips model registration during db:setup.'
+if admin_role.ct_permissions.none?
+  puts '!! Admin permissions were not created — catalyst skips model registration during db:setup.'
   puts '!! Run `bin/rails db:seed` to grant admin panel permissions.'
 end
 
 puts '---> Fabricating API Team'
-Fabricate(:user, email: 'mkv@commutatus.com', role: 'admin', cm_role: admin_role)
-Fabricate(:user, email: 'balaji@commutatus.com', role: 'admin', cm_role: admin_role)
-Fabricate(:user, email: 'brijesh@commutatus.com', role: 'admin', cm_role: admin_role)
+Fabricate(:user, email: 'mkv@commutatus.com', role: 'admin', ct_role: admin_role)
+Fabricate(:user, email: 'balaji@commutatus.com', role: 'admin', ct_role: admin_role)
+Fabricate(:user, email: 'brijesh@commutatus.com', role: 'admin', ct_role: admin_role)
 
 Current.user = User.where(role: 'admin').order(:id).first
 
@@ -113,14 +113,14 @@ puts '---> Creating Organisation and employees'
 Fabricate.times(5, :organisation)
 Organisation.all.each do |organisation|
   puts '---> Creating Employees'
-  Fabricate.times(3, :user, role: :organisation_employee, cm_role: organisation_employee_role, organisation_id: organisation.id)
+  Fabricate.times(3, :user, role: :organisation_employee, ct_role: organisation_employee_role, organisation_id: organisation.id)
 end
 
 puts '---> Creating Glossary Word'
 Fabricate.times(10, :wordindex)
 
 puts '---> Creating Clause Extraction AI Platform Setting'
-CmPlatformSetting.find_or_create_by(
+Catalyst::PlatformSetting.find_or_create_by(
   slug: 'agent-clause-table-prompt'
 ) do |setting|
   setting.name = 'Agent Clause Table Prompt'
@@ -220,7 +220,7 @@ CmPlatformSetting.find_or_create_by(
 end
 
 puts '---> Creating Draft Summariser AI Platform Setting'
-CmPlatformSetting.find_or_create_by(
+Catalyst::PlatformSetting.find_or_create_by(
   slug: 'agent-draft-summariser-prompt'
 ) do |setting|
   setting.name = 'Agent Draft Summariser Prompt'

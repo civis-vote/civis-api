@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "cm-admin bulk actions", type: :request do
+RSpec.describe "catalyst bulk actions", type: :request do
   include Warden::Test::Helpers
 
   # Scorable concerns award points on user/department creation and read PointScale,
@@ -15,9 +15,9 @@ RSpec.describe "cm-admin bulk actions", type: :request do
   after { Warden.test_reset! }
 
   def sign_in_admin
-    role = CmRole.find_or_create_by!(name: 'Admin')
-    CmPermission.find_or_create_by!(cm_role: role, ar_model_name: 'Consultation', action_name: 'delete', scope_name: 'all')
-    Current.user = Fabricate(:user, role: :admin, cm_role: role)
+    role = Catalyst::Role.find_or_create_by!(name: 'Admin')
+    Catalyst::Permission.find_or_create_by!(ct_role: role, ar_model_name: 'Consultation', action_name: 'delete', scope_name: 'all')
+    Current.user = Fabricate(:user, role: :admin, ct_role: role)
     login_as(Current.user, scope: :user)
   end
 

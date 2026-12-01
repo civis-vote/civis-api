@@ -3,7 +3,7 @@ class BlogPost < ApplicationRecord
 
   include Trackable
   include Paginator
-  include CmAdmin::BlogPost
+  include Catalyst::Admin::BlogPost
 
   enum :status, %i[draft published archived]
 

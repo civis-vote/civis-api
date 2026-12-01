@@ -12,20 +12,20 @@ RSpec.describe "Respondent admin", type: :request do
   end
   let(:respondent) { respondents.first }
 
-  before { cm_admin_sign_in }
+  before { catalyst_sign_in }
 
   describe "index" do
     it "lists respondents" do
-      expect(cm_admin_index(Respondent)).to list_records(*respondents)
+      expect(catalyst_index(Respondent)).to list_records(*respondents)
     end
 
     it "finds a respondent by user id" do
-      expect(cm_admin_index(Respondent, search: respondent.user_id.to_s)).to list_records(respondent)
+      expect(catalyst_index(Respondent, search: respondent.user_id.to_s)).to list_records(respondent)
     end
   end
 
   it "destroys a respondent" do
-    cm_admin_request(:delete, cm_admin_path(Respondent, :destroy, respondent))
+    catalyst_request(:delete, catalyst_path(Respondent, :destroy, respondent))
 
     expect(Respondent.exists?(respondent.id)).to be(false)
   end
