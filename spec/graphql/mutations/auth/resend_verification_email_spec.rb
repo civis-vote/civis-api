@@ -17,11 +17,19 @@ RSpec.describe Mutations::Auth::ResendVerificationEmail, type: :graphql do
   let(:variables) { { email: user.email } }
   let(:result) { gql_execute(query, variables: variables, context: {}) }
 
-  # Documents a gap: User#send_email_verification is not implemented anywhere,
-  # so the mutation 500s for every known email.
-  it 'fails because the verification sender is not implemented' do
-    expect(result.dig('data', 'authResendVerificationEmail')).to be_nil
-    expect(result['errors'].first['message']).to include('send_email_verification')
+  let(:mailer) { double(deliver_now: true) }
+
+  before do
+    allow(UserMailer).to receive(:verification_email).and_return(mailer)
+  end
+
+  it 'generates a fresh confirmation token and emails the verification link' do
+    expect(result.dig('data', 'authResendVerificationEmail')).to be(true)
+
+    token = user.reload.confirmation_token
+    expect(token).to be_present
+    expect(UserMailer).to have_received(:verification_email).with(user, user.confirmation_url)
+    expect(user.confirmation_url).to include("token=#{token}")
   end
 
   describe 'with an unknown email' do

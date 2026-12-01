@@ -27,7 +27,7 @@ RSpec.describe Queries::Glossary::List, type: :graphql do
   let(:query) do
     <<~GQL
       query ListGlossary($page: Int, $perPage: Int) {
-        glossaryList(page: $page, perPage: $perPage, sort: word, sortDirection: asc) {
+        glossaryList(page: $page, perPage: $perPage) {
           data { id consultationId }
           paging { totalItems }
         }
@@ -36,11 +36,18 @@ RSpec.describe Queries::Glossary::List, type: :graphql do
   end
 
   let(:result) { gql_execute(query, variables: {}, context: {}) }
+  let(:listed) { result.dig('data', 'glossaryList') }
 
-  # Documents a gap: GlossaryWordConsultationMapping does not include Paginator,
-  # so the resolver's `.list` call always fails. Fix the model, then assert the listing.
-  it 'errors because the resolver calls a missing Paginator#list' do
-    expect(result.dig('data', 'glossaryList')).to be_nil
-    expect(result['errors'].first['message']).to include("undefined method 'list'")
+  it 'lists glossary mappings' do
+    ids = listed['data'].map { |m| m['id'].to_i }
+
+    expect(ids).to include(mapping.id)
+    expect(listed['paging']['totalItems']).to eq(1)
+  end
+
+  it 'paginates' do
+    result = gql_execute(query, variables: { page: 1, perPage: 1 }, context: {})
+
+    expect(result.dig('data', 'glossaryList', 'data').size).to eq(1)
   end
 end

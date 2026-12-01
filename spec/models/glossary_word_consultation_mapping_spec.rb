@@ -17,13 +17,17 @@ RSpec.describe GlossaryWordConsultationMapping, type: :model do
     expect(GlossaryWordConsultationMapping.new).not_to be_valid
   end
 
-  # Documents a gap: the search scope binds 2 values to 1 placeholder, so it always raises.
   describe '.search' do
-    it 'raises a bind error because the scope passes too many bind values' do
-      GlossaryWordConsultationMapping.create!(consultation:, glossary: wordindex)
+    it 'finds mappings by consultation id' do
+      mapping = GlossaryWordConsultationMapping.create!(consultation:, glossary: wordindex)
 
-      expect { GlossaryWordConsultationMapping.search(consultation.id.to_s) }
-        .to raise_error(ActiveRecord::PreparedStatementInvalid)
+      expect(GlossaryWordConsultationMapping.search(consultation.id.to_s)).to include(mapping)
+    end
+
+    it 'returns everything without a query' do
+      mapping = GlossaryWordConsultationMapping.create!(consultation:, glossary: wordindex)
+
+      expect(GlossaryWordConsultationMapping.search(nil)).to include(mapping)
     end
   end
 end

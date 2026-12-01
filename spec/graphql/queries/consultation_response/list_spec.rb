@@ -83,8 +83,7 @@ RSpec.describe Queries::ConsultationResponse::List, type: :graphql do
       query ListResponses($consultationFilter: Int, $responseTextFilter: Boolean,
                           $responsesFrom: ConsultationResponseSource, $page: Int, $perPage: Int) {
         consultationResponseList(consultationFilter: $consultationFilter, responseTextFilter: $responseTextFilter,
-                                 responsesFrom: $responsesFrom, page: $page, perPage: $perPage,
-                                 sort: created_at, sortDirection: asc) {
+                                 responsesFrom: $responsesFrom, page: $page, perPage: $perPage) {
           data { id responseText }
           paging { totalItems }
         }
