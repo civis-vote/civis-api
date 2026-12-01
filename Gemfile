@@ -107,6 +107,7 @@ gem 'turbo-rails'
 gem 'airbrake'
 
 gem 'jwt'
+gem 'ruby-openai', '~> 8.3'
 
 gem 'apollo_upload_server'
 gem 'money-rails'
