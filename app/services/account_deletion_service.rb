@@ -1,7 +1,7 @@
 class AccountDeletionService
   CREATOR_REFERENCE_MODELS = %w[
     Consultation Department Organisation CaseStudy Profanity Wordindex ShowcaseSlide
-    CmPrompt CmSupportTicket CmPlatformSetting
+    Catalyst::Prompt Catalyst::SupportTicket Catalyst::PlatformSetting
   ].freeze
 
   def initialize(user)
@@ -67,7 +67,7 @@ class AccountDeletionService
     NotificationSetting.where(user_id: user.id).delete_all
     Respondent.where(user_id: user.id).delete_all
     UserCount.where(user_id: user.id).delete_all
-    CtPageView.where(owner: user).delete_all if defined?(::CtPageView)
+    Catalyst::PageView.where(owner: user).delete_all if defined?(::Catalyst::PageView)
     DeviseInvitable::Invitation.where(invited_by_type: 'User', invited_by_id: user.id).update_all(invited_by_id: nil, invited_by_type: nil)
   end
 

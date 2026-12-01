@@ -11,7 +11,11 @@ module Mutations
         raise BadRequest, "Email or phone number is required" unless email || phone
 
         user = find_or_create_user(email ? { email: } : { phone_number: phone })
-        otp_request = user.create_otp_request(delivery_channel: email ? :email : :phone)
+        otp_request = begin
+          Catalyst::OtpRequest.generate!(user:, delivery_channel: email ? :email : :phone)
+        rescue ActiveRecord::RecordInvalid => e
+          e.record
+        end
         raise BadRequest, otp_request.errors.full_messages.to_sentence if otp_request.errors.any?
 
         true

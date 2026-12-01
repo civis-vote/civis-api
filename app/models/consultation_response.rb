@@ -33,7 +33,7 @@ class ConsultationResponse < ApplicationRecord
 
   include Paginator
   include Scorable::ConsultationResponse
-  include CmAdmin::ConsultationResponse
+  include Catalyst::Admin::ConsultationResponse
 
   has_rich_text :response_text
 

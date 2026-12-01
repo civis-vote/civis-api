@@ -1,6 +1,6 @@
 class BlogCategory < ApplicationRecord
   include Paginator
-  include CmAdmin::BlogCategory
+  include Catalyst::Admin::BlogCategory
 
   has_many :blog_posts, dependent: :restrict_with_error
 

@@ -73,7 +73,7 @@ class AddRubyLlmPersistenceToCtBot < ActiveRecord::Migration[8.1]
         warn "RubyLLM model catalog refresh failed (#{e.class}: #{e.message}); continuing with existing catalog"
       end
     end
-    bot_model = CmAdmin::PlatformSettings.fetch("ct-bot-model", "openai/gpt-5.6-sol")
+    bot_model = Catalyst::PlatformSettings.fetch("ct-bot-model", "openai/gpt-5.6-sol")
     execute "UPDATE ct_bot_conversations SET ruby_llm_model_id = " \
             "(SELECT id FROM ruby_llm_models WHERE provider = #{quoted(DEFAULT_BOT_PROVIDER)} " \
             "AND model_id = #{quoted(bot_model)}) WHERE ruby_llm_model_id IS NULL"
