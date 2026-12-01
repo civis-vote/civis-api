@@ -12,9 +12,17 @@ module Auth
       token
     end
 
+    CONFIRMATION_TOKEN_TTL = 24.hours
+
     def send_email_verification
-      update!(confirmation_token: SecureRandom.uuid)
+      return if confirmed_at.present?
+
+      update_columns(confirmation_token: SecureRandom.uuid, confirmation_sent_at: Time.current, updated_at: Time.current)
       UserMailer.verification_email(self, confirmation_url).deliver_now
+    end
+
+    def confirmation_token_expired?
+      confirmation_sent_at.blank? || confirmation_sent_at < CONFIRMATION_TOKEN_TTL.ago
     end
 
     def confirm
