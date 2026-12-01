@@ -5,7 +5,7 @@ module Queries
     type String, null: true
 
     def resolve
-      ::CtGeoIpNetwork.geo_country_iso_code(Current.ip_address)
+      ::CmGeoIpNetwork.geo_country_iso_code(Current.ip_address)
     end
   end
 end

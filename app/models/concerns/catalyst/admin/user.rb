@@ -1,7 +1,7 @@
 module Catalyst
   module Admin::User
     extend ActiveSupport::Concern
-    CM_ROLE_TAG_CLASS = { Admin: 'ct-badge-green', Moderator: 'ct-badge-yellow', Citizen: 'ct-badge-blue' }.freeze
+    CT_ROLE_TAG_CLASS = { Admin: 'ct-badge-green', Moderator: 'ct-badge-yellow', Citizen: 'ct-badge-blue' }.freeze
 
     included do
       catalyst do
@@ -25,7 +25,7 @@ module Catalyst
           filter :updated_at, :date, placeholder: 'Updated at'
           column :full_name
           column :email
-          column :ct_role_name, header: 'Role', field_type: :badge, badge_class: CM_ROLE_TAG_CLASS
+          column :ct_role_name, header: 'Role', field_type: :badge, badge_class: CT_ROLE_TAG_CLASS
           column :created_at, field_type: :date, format: '%d %b, %Y', header: 'Joining Date'
           column :points
           column :city_name, header: 'City'
@@ -100,7 +100,7 @@ module Catalyst
               section 'Profile Details' do
                 field :profile_picture, field_type: :image
                 field :full_name
-                field :ct_role_name, label: 'Role', field_type: :badge, badge_class: CM_ROLE_TAG_CLASS
+                field :ct_role_name, label: 'Role', field_type: :badge, badge_class: CT_ROLE_TAG_CLASS
                 field :city_name, header: 'City'
                 field :name, field_type: :association, association_name: 'organisation', association_type: 'belongs_to',
                              label: 'Organisation'

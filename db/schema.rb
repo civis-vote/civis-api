@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_104514) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_104741) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -842,10 +842,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_104514) do
     t.datetime "expired_at"
     t.integer "status"
     t.datetime "verified_at"
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "delivery_channel", default: 0, null: false
+    t.citext "email"
+    t.index ["email"], name: "index_otp_requests_on_email"
     t.index ["user_id"], name: "index_otp_requests_on_user_id"
   end
 
