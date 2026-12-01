@@ -6,10 +6,7 @@ module Mutations
       argument :email, String, nil, required: true
 
       def resolve(email:)
-        user = ::User.find_by(email: email)
-        raise FailedLogin, "Email not found" unless user
-
-        user.send_email_verification
+        ::User.find_by(email: email)&.send_email_verification
         true
       end
     end

@@ -33,8 +33,8 @@ module Types
         end
 
         def user
-          return object.user if object.shared? && is_verified
           return object.user if object.user == context[:current_user]
+          return object.user if object.shared? && is_verified
 
           nil
         end

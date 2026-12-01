@@ -1,4 +1,5 @@
 class GlossaryWordConsultationMapping < ApplicationRecord
+  include Paginator
   include CmAdmin::GlossaryWordConsultationMapping
 
   validates :consultation_id, presence: true
@@ -15,18 +16,20 @@ class GlossaryWordConsultationMapping < ApplicationRecord
     return nil if query.blank?
 
     terms = query.to_s.split(/\s+/)
-    num_or_conds = 2
-    where(
-      terms.map do |_term|
-        "(LOWER(consultation_id) LIKE ?)"
-      end.join(" OR "),
-      *terms.map { |e| [e] * num_or_conds }.flatten
+    joins(:glossary).where(
+      terms.map { |_term| '(LOWER(wordindices.word) LIKE ? OR LOWER(wordindices.description) LIKE ?)' }.join(' OR '),
+      *terms.flat_map { |term| ["%#{term}%", "%#{term}%"] }
     )
   }
 
   scope :sort_records, lambda { |sort, sort_direction = "asc"|
     return nil if sort.blank?
 
-    order("#{sort} #{sort_direction}")
+    direction = sort_direction.to_s.casecmp('desc').zero? ? 'desc' : 'asc'
+    if sort.to_s == 'word'
+      joins(:glossary).order("wordindices.word #{direction}")
+    else
+      order("glossary_word_consultation_mappings.#{sort} #{direction}")
+    end
   }
 end
