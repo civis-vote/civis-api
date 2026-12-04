@@ -11,8 +11,6 @@ module CmAdmin
         policy_scopes [{ scope_name: 'organisation_only', display_name: 'Organisation Only' }]
         sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
         sort column: 'updated_at', display_name: 'Updated At'
-        sort column: 'points', display_name: 'Points'
-        sort column: 'rank', display_name: 'Rank'
 
         cm_index do
           page_title 'Users'
@@ -27,9 +25,7 @@ module CmAdmin
           column :email
           column :cm_role_name, header: 'Role', field_type: :badge, badge_class: CM_ROLE_TAG_CLASS
           column :created_at, field_type: :date, format: '%d %b, %Y', header: 'Joining Date'
-          column :points
           column :city_name, header: 'City'
-          column :rank
         end
 
         cm_show page_title: :full_name do
