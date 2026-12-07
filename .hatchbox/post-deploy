@@ -4,3 +4,7 @@ set -euo pipefail
 # Hatchbox CM Admin post-deploy script
 
 HATCHBOX_EVENT_TYPE=post_deploy ruby "$(dirname "$0")/lib/hatchbox_notification.rb"
+
+if [ -n "${SENTRY_AUTH_TOKEN:-}" ]; then
+  (cd "$(dirname "$0")/.." && ruby .hatchbox/lib/record_deploy.rb) || true
+fi

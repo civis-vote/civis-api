@@ -12,10 +12,10 @@ module Mutations
       def resolve(contact_form:)
         details = contact_form.to_h
 
-        CmAdmin.send_email(
+        Catalyst.send_email(
           to: 'info@civis.vote',
           subject: "New contact form submission from #{details[:name]}",
-          partial_file_path: 'cm_admin/mailers/contact_form/contact_form_email',
+          partial_file_path: 'catalyst/mailers/contact_form/contact_form_email',
           partial_locals: details
         )
 

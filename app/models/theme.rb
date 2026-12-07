@@ -31,7 +31,7 @@ class Theme < ApplicationRecord
   CIVIS_THEME_NAMES = CIVIS_THEMES.keys.freeze
 
   include Paginator
-  include CmAdmin::Theme
+  include Catalyst::Admin::Theme
 
   enum :status, {
     active: 0,

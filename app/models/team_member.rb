@@ -6,7 +6,7 @@ class TeamMember < ApplicationRecord
 
   include Attachable
   include Paginator
-  include CmAdmin::TeamMember
+  include Catalyst::Admin::TeamMember
   
   has_one_attached :profile_picture
 

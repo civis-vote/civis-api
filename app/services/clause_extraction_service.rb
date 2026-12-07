@@ -64,7 +64,7 @@ class ClauseExtractionService
   end
 
   def get_extraction_prompt
-    CmPlatformSetting.find_by(slug: 'agent-clause-table-prompt')&.value
+    Catalyst::PlatformSetting.find_by(slug: 'agent-clause-table-prompt')&.value
   end
 
   def extract_clauses_from_pdf(pdf_path, prompt)

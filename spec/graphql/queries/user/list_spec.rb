@@ -10,11 +10,11 @@ RSpec.describe Queries::User::List, type: :graphql do
   end
 
   let!(:citizen) { create_user(:citizen) }
-  # set_cm_role forces role: citizen unless a cm_role is present, so hand the admin its role.
+  # set_ct_role forces role: citizen unless a ct_role is present, so hand the admin its role.
   let!(:admin) do
     User.create!(first_name: 'Admin', last_name: 'User', email: Faker::Internet.unique.email,
                  password: 'Password@123', role: :admin, confirmed_at: Time.current,
-                 cm_role: CmRole.create!(name: 'Admin'))
+                 ct_role: Catalyst::Role.create!(name: 'Admin'))
   end
   let!(:city_citizen) { create_user(:citizen, city: city) }
 

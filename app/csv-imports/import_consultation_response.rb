@@ -1,4 +1,4 @@
-class ImportConsultationResponse < CmAdmin::BaseImporter
+class ImportConsultationResponse < Catalyst::BaseImporter
   required_headers :consultation_id
 
   NON_QUESTION_ID_HEADERS = %w[import_key consultation_id first_name last_name email phone_number

@@ -30,7 +30,7 @@ jobs:
           --health-retries 5
 
     env:
-      BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ secrets.BUNDLE_CM___GEMS__COMMUTATUS__COM }}
+      BUNDLE_GEMS__BETTERPLATFORMS__DEV: ${{ secrets.BUNDLE_GEMS__BETTERPLATFORMS__DEV }}
 
     steps:
       - name: Checkout code
@@ -68,7 +68,7 @@ jobs:
       - name: Set up database
         run: |
           cp config/database.yml.ci config/database.yml
-          # Rails boots cannot run before the schema exists: cm-admin's model
+          # Rails boots cannot run before the schema exists: catalyst's model
           # DSL (default_sort_columns -> model.columns) queries the DB at boot.
           # Create the database and load the schema without booting the app.
           bundle exec ruby -e "

@@ -7,7 +7,7 @@ class User < ApplicationRecord
   include Paginator
   include Scorable::User
   include Auth::User
-  include CmAdmin::User
+  include Catalyst::Admin::User
 
   has_one_attached :profile_picture
 
@@ -15,14 +15,14 @@ class User < ApplicationRecord
 
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
-  devise :database_authenticatable, :registerable, :cm_admin_authenticatable,
+  devise :database_authenticatable, :registerable, :catalyst_authenticatable,
          :recoverable, :rememberable, :validatable, :omniauthable, :invitable,
          create_resource_on_invitation: true
 
   belongs_to :city, class_name: "Location", foreign_key: "city_id", optional: true
-  has_many :otp_requests, dependent: :destroy
+  has_many :otp_requests, dependent: :destroy, class_name: "Catalyst::OtpRequest"
   has_many :api_keys, dependent: :destroy
-  has_many :api_tokens, dependent: :destroy
+  has_many :api_tokens, dependent: :destroy, class_name: "Catalyst::ApiToken"
   has_many :game_actions, dependent: :destroy
   has_many :point_events, dependent: :destroy
   has_many :responses, class_name: "ConsultationResponse"
@@ -36,10 +36,10 @@ class User < ApplicationRecord
   # has_many :responses
 
   belongs_to :organisation, counter_cache: true, optional: true
-  belongs_to :cm_role, optional: true
+  belongs_to :ct_role, optional: true, class_name: "Catalyst::Role"
 
   before_validation :create_random_password, on: :create
-  before_validation :set_cm_role, on: :create
+  before_validation :set_ct_role, on: :create
   before_validation :normalize_contact_details
   before_update :reset_channel_verification
 
@@ -71,7 +71,7 @@ class User < ApplicationRecord
   store_accessor :notification_settings, :notify_for_new_consultation, :newsletter_subscription
 
   delegate :url, to: :profile_picture, prefix: true, allow_nil: true
-  delegate :name, to: :cm_role, prefix: true, allow_nil: true
+  delegate :name, to: :ct_role, prefix: true, allow_nil: true
   delegate :name, to: :city, prefix: true, allow_nil: true
 
   class << self
@@ -123,11 +123,11 @@ class User < ApplicationRecord
     order("#{sort} #{direction}, id asc")
   }
 
-  scope :cm_role_filter, lambda { |role_names|
+  scope :ct_role_filter, lambda { |role_names|
     return all unless role_names.present?
 
-    cm_role_ids = ::CmRole.where(name: role_names).pluck(:id)
-    where(cm_role_id: cm_role_ids)
+    ct_role_ids = ::Catalyst::Role.where(name: role_names).pluck(:id)
+    where(ct_role_id: ct_role_ids)
   }
 
   scope :organisation_only, -> { where(organisation_id: Current.user&.organisation_id) }
@@ -382,18 +382,18 @@ class User < ApplicationRecord
     errors.add(:base, 'Email or phone number is required') if email.blank? && phone_number.blank?
   end
 
-  def set_cm_role
+  def set_ct_role
     self.notify_for_new_consultation = true if notify_for_new_consultation.blank?
-    return if cm_role.present?
+    return if ct_role.present?
 
-    self.cm_role = ::CmRole.find_by(name: "Citizen")
+    self.ct_role = ::Catalyst::Role.find_by(name: "Citizen")
     self.role = 'citizen'
   end
 
   def check_organisation_role_only_for_employee
-    return unless cm_role&.name == ORGANISATION_EMPLOYEE_ROLE_NAME
+    return unless ct_role&.name == ORGANISATION_EMPLOYEE_ROLE_NAME
 
-    errors.add(:cm_role, "Organisation employee role is only allowed when organisation is present") if organisation_id.blank?
+    errors.add(:ct_role, "Organisation employee role is only allowed when organisation is present") if organisation_id.blank?
     errors
   end
 end

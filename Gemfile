@@ -111,7 +111,7 @@ gem 'ruby-openai', '~> 8.3'
 
 gem 'apollo_upload_server'
 gem 'money-rails'
-gem 'cm-admin', source: 'https://cm-gems.commutatus.com'
+gem 'better-platforms-catalyst', source: 'https://gems.betterplatforms.dev'
 gem 'cm-geocoder'
 gem 'positioning'
 gem 'redcarpet'
