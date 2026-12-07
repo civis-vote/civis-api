@@ -1,7 +1,10 @@
 module Catalyst
   class ApplicationController < ActionController::Base
+    rate_limit to: 300, within: 1.minute
+
     include Authentication
     include ActiveStorage::SetCurrent
+
     before_action :authenticate_user!
     before_action :sample_requests_for_scout
     before_action :set_paper_trail_whodunnit

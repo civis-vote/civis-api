@@ -1,5 +1,5 @@
 {
-  "commit": "5ffb98b201cfc7305be6c93f1a4c7e71294a957a",
+  "commit": "a8e95b3725d36e172ccfffa15919346cc0735ffc",
   "platform": "rails",
   "managed_rules": [
     "active-record.md",
@@ -7,6 +7,7 @@
     "comments.md",
     "commit-message.md",
     "css-variables.md",
+    "eslint.md",
     "jobs.md",
     "migrations.md",
     "prettier.md",

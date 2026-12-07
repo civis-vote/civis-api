@@ -1,13 +1,16 @@
 ---
 trigger: glob
-globs: **/*.scss, **/*.css, **/*.sass
+globs:
+  - "**/*.scss"
+  - "**/*.css"
+  - "**/*.sass"
 ---
 
 # CSS/SCSS Variables Rule
 
 ## No Hardcoded Hex Colors
 
-Never use hardcoded hex color values directly in SCSS or CSS files. Always use the project's SCSS variables defined in `$(bundle info better-platforms-catalyst --path)/app/assets/stylesheets/catalyst/helpers/_variable.scss`.
+Never use hardcoded hex color values directly in SCSS or CSS files. Always use the project's SCSS variables defined in `app/assets/stylesheets/cm_admin/helpers/_variable.scss`.
 
 ## Available SCSS Color Variables
 
@@ -76,7 +79,7 @@ Never use hardcoded hex color values directly in SCSS or CSS files. Always use t
 
 <instructions>
 1. Scan all modified SCSS/CSS files for hardcoded hex color values (e.g., `#fff`, `#6554e0`, `rgba(...)` with raw numbers).
-2. For each hardcoded color found, check if a matching variable exists in `$(bundle info better-platforms-catalyst --path)/app/assets/stylesheets/catalyst/helpers/_variable.scss`.
+2. For each hardcoded color found, check if a matching variable exists in `app/assets/stylesheets/cm_admin/helpers/_variable.scss`.
 3. If a matching variable exists, replace the hardcoded value with the SCSS variable.
 4. If no matching variable exists for a new color, add a new named variable to `_variable.scss` under the appropriate section (Brand, Semantic, Grey, Ink, etc.) and then use it in the file.
 5. Never leave a hardcoded hex color in the codebase when adding or modifying styles — always resolve it to a variable.

@@ -140,6 +140,17 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe '#generate_token' do
+    it 'creates a verifiable access token' do
+      token = user.generate_token
+      record = user.api_tokens.find_by(token: token)
+
+      expect(record).to be_access
+      expect(record.name).to eq('Access token')
+      expect(Catalyst::ApiToken.verify!(token, token_type: 'access')).to eq(record)
+    end
+  end
+
   describe '#send_email_verification' do
     it 'generates a token and emails the confirmation link' do
       user = described_class.create!(email: Faker::Internet.unique.email, role: :citizen)

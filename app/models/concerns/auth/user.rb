@@ -4,12 +4,7 @@ module Auth
 
     # The Following is required for access_token creation
     def generate_token(type: 'access')
-      exp = type == 'access' ? (Time.now + 2.hours).to_i : (Time.now + 6.month).to_i
-      payload = { user_id: id, iat: Time.now.to_i, exp: }
-      secret_token = Rails.application.credentials.dig(:auth, :"#{type}_token_secret")
-      token = JWT.encode(payload, secret_token)
-      api_tokens.create!(token:)
-      token
+      api_tokens.create!(token_type: type, name: "#{type.to_s.humanize} token").token
     end
 
     CONFIRMATION_TOKEN_TTL = 24.hours
@@ -35,11 +30,20 @@ module Auth
     end
 
     def can_access_admin_panel?
-      %w[admin moderator organisation_employee super_admin].include?(ct_role&.name&.parameterize&.underscore.to_s)
+      %w[admin moderator organisation_employee super_admin].include?(normalized_ct_role_name)
     end
 
     def role?(role_name)
-      ct_role&.name&.parameterize&.underscore.to_s == role_name
+      normalized_ct_role_name == role_name
+    end
+
+    private
+
+    def normalized_ct_role_name
+      role_name = ct_role&.name
+      return '' if role_name.blank?
+
+      role_name.parameterize.underscore
     end
   end
 end
