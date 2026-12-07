@@ -2,143 +2,160 @@ class UserMailer < ApplicationMailer
   require 'axlsx'
 
   def notify_new_consultation_policy_review_email(user, consultation)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'notify-new-consultation-policy-review',
-                                            template_model: {
-                                              first_name: user.first_name,
-                                              consultation_name: consultation.title,
-                                              ministry_name: consultation.department.name,
-                                              feedback_url: consultation.feedback_url,
-                                              unsubscribe_url: user.unsubscribe_url,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: "What improvements would you like in the #{consultation.title}?",
+      partial_file_path: 'catalyst/mailers/notify_new_consultation_policy_review',
+      partial_locals: {
+        first_name: user.first_name,
+        consultation_name: consultation.title,
+        ministry_name: consultation.department.name,
+        feedback_url: consultation.feedback_url
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def notify_new_consultation_email_to_admin(user, consultation)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'notify-new-consultation-to-admin',
-                                            template_model: {
-                                              consultation_name: consultation.title,
-                                              deadline: consultation.response_deadline.strftime('%e-%m-%Y %I:%M %p'),
-                                              review_url: consultation.review_url,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Action Required: New consultation created on Civis',
+      partial_file_path: 'catalyst/mailers/notify_new_consultation_to_admin',
+      partial_locals: {
+        consultation_name: consultation.title,
+        deadline: consultation.response_deadline.strftime('%e-%m-%Y %I:%M %p'),
+        review_url: consultation.review_url
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def notify_profane_response_email_to_admin(user, consultation_response)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'profane-response-notification',
-                                            template_model: {
-                                              user_name: consultation_response.user.first_name,
-                                              consultation_title: consultation_response.consultation.title,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: "Action Required: Profane response detected for #{consultation_response.consultation.title}",
+      partial_file_path: 'catalyst/mailers/profane_response_notification',
+      partial_locals: {
+        user_name: consultation_response.user.first_name,
+        consultation_title: consultation_response.consultation.title
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def notify_pending_review_of_profane_responses_email_to_admin(user, response_under_review_count, consultation_expiring_today_count, url)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'pending-review-of-profane-responses-notification',
-                                            template_model: {
-                                              name: user.full_name,
-                                              response_under_review_count: response_under_review_count,
-                                              consultation_expiring_today_count: consultation_expiring_today_count,
-                                              url: url,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'URGENT Action Required: Responses approval pending',
+      partial_file_path: 'catalyst/mailers/pending_review_of_profane_responses_notification',
+      partial_locals: {
+        name: user.full_name,
+        response_under_review_count: response_under_review_count,
+        consultation_expiring_today_count: consultation_expiring_today_count,
+        url: url
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def user_up_vote_responses_email_job(user, consultation_response)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'user-up-vote-responses-email',
-                                            template_model: {
-                                              up_vote_count: consultation_response.up_vote_count,
-                                              consultation_response: consultation_response.response_text.to_plain_text,
-                                              consultation_title: consultation_response.consultation.title,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Your response has garnered up vote(s)',
+      partial_file_path: 'catalyst/mailers/user_up_vote_responses_email',
+      partial_locals: {
+        up_vote_count: consultation_response.up_vote_count,
+        consultation_response: consultation_response.response_text.to_plain_text,
+        consultation_title: consultation_response.consultation.title
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def use_response_as_template_email_job(user, consultation_response)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'use-response-as-template-email',
-                                            template_model: {
-                                              templates_count: consultation_response.templates_count,
-                                              consultation_response: consultation_response.response_text.to_plain_text,
-                                              consultation_title: consultation_response.consultation.title,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Your response has been used as a template',
+      partial_file_path: 'catalyst/mailers/use_response_as_template_email',
+      partial_locals: {
+        templates_count: consultation_response.templates_count,
+        consultation_response: consultation_response.response_text.to_plain_text,
+        consultation_title: consultation_response.consultation.title
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def notify_published_consultation_email(consultation)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: consultation.created_by.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'notify-published-consultation',
-                                            template_model: {
-                                              first_name: consultation.created_by.first_name,
-                                              consultation_name: consultation.title,
-                                              feedback_url: consultation.feedback_url,
-                                              unsubscribe_url: consultation.created_by.unsubscribe_url,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    user = consultation.created_by
+
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: "Woot! #{consultation.title} is live on Civis!",
+      partial_file_path: 'catalyst/mailers/notify_published_consultation',
+      partial_locals: {
+        first_name: user.first_name,
+        consultation_name: consultation.title,
+        feedback_url: consultation.feedback_url
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def notify_expired_consultation_email(email, consultation, officer_name = nil, officer_designation = nil)
-    response = @@postmark_client.deliver_with_template(from: 'antaraa.vasudev@civis.vote',
-                                                       to: email,
-                                                       reply_to: 'support@civis.vote',
-                                                       template_alias: 'notify-expired-consultation',
-                                                       template_model: {
-                                                         first_name: consultation.created_by.first_name,
-                                                         consultation_name: consultation.title,
-                                                         responses: consultation.consultation_responses_count,
-                                                         ministry_name: consultation.department.name,
-                                                         officer_name: officer_name,
-                                                         officer_designation: officer_designation,
-                                                         response_url: consultation.response_url,
-                                                         product_url: Rails.application.config.client_url[:host]
-                                                       })
-    consultation.update(feedback_email_message_id: response[:message_id])
+    Catalyst.send_email(
+      from: 'antaraa.vasudev@civis.vote',
+      to: email,
+      reply_to: 'support@civis.vote',
+      subject: "Aggregated Consultation Feedback Report on the #{consultation.title} by Civis",
+      partial_file_path: 'catalyst/mailers/notify_expired_consultation',
+      partial_locals: {
+        consultation_name: consultation.title,
+        responses: consultation.consultation_responses_count,
+        ministry_name: consultation.department.name,
+        officer_name: officer_name,
+        officer_designation: officer_designation,
+        response_url: consultation.response_url
+      },
+      record: consultation
+    )
   end
 
   def forgot_password_email(user, url)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'forgot-password',
-                                            template_model: {
-                                              email: user.email,
-                                              url: url,
-                                              unsubscribe_url: user.unsubscribe_url,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Reset password instructions',
+      partial_file_path: 'catalyst/mailers/forgot_password',
+      partial_locals: {
+        email: user.email,
+        url: url
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def existing_user_email(user, password, client_url)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'invite-existing-user-with-credentials',
-                                            template_model: {
-                                              first_name: user.first_name,
-                                              email: user.email,
-                                              password: password,
-                                              url: client_url,
-                                              unsubscribe_url: user.unsubscribe_url,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Welcome to the new and improved Civis!',
+      partial_file_path: 'catalyst/mailers/invite_existing_user_with_credentials',
+      partial_locals: {
+        first_name: user.first_name,
+        email: user.email,
+        password: password,
+        url: client_url
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def consultation_export_email_job(consultations, email)
@@ -158,20 +175,14 @@ class UserMailer < ApplicationMailer
     end
     xlsx.serialize(excel_file)
     user = User.find_by(email: email)
-    file = File.open(excel_file)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'export-spotlight-search',
-                                            template_model: {
-                                              first_name: user.first_name
-                                            },
-                                            attachments: [{
-                                              name: file_name,
-                                              content: [file.read].pack('m'),
-                                              content_type: 'application/vnd.ms-excel',
-                                              product_url: Rails.application.config.client_url[:host]
-                                            }])
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Details from civis',
+      partial_file_path: 'catalyst/mailers/export_spotlight_search',
+      partial_locals: { first_name: user.first_name },
+      attachments: [export_attachment(file_name, excel_file)]
+    )
   end
 
   def	consultation_responses_export_email_job(consultation_responses, email)
@@ -288,20 +299,14 @@ class UserMailer < ApplicationMailer
     xlsx.use_shared_strings = true
     xlsx.serialize(excel_file)
     user = User.find_by(email: email)
-    file = File.open(excel_file)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'export-spotlight-search',
-                                            template_model: {
-                                              first_name: user.first_name
-                                            },
-                                            attachments: [{
-                                              name: file_name,
-                                              content: [file.read].pack('m'),
-                                              content_type: 'application/vnd.ms-excel',
-                                              product_url: Rails.application.config.client_url[:host]
-                                            }])
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Details from civis',
+      partial_file_path: 'catalyst/mailers/export_spotlight_search',
+      partial_locals: { first_name: user.first_name },
+      attachments: [export_attachment(file_name, excel_file)]
+    )
   end
 
   def user_export_email_job(users, email)
@@ -329,20 +334,14 @@ class UserMailer < ApplicationMailer
     end
     xlsx.serialize(excel_file)
     user = User.find_by(email: email)
-    file = File.open(excel_file)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'export-spotlight-search',
-                                            template_model: {
-                                              first_name: user.first_name
-                                            },
-                                            attachments: [{
-                                              name: file_name,
-                                              content: [file.read].pack('m'),
-                                              content_type: 'application/vnd.ms-excel',
-                                              product_url: Rails.application.config.client_url[:host]
-                                            }])
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Details from civis',
+      partial_file_path: 'catalyst/mailers/export_spotlight_search',
+      partial_locals: { first_name: user.first_name },
+      attachments: [export_attachment(file_name, excel_file)]
+    )
   end
 
   def profanity_export_email_job(profanities, email)
@@ -363,20 +362,14 @@ class UserMailer < ApplicationMailer
     end
     xlsx.serialize(excel_file)
     user = User.find_by(email: email)
-    file = File.open(excel_file)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'export-spotlight-search',
-                                            template_model: {
-                                              first_name: user.first_name
-                                            },
-                                            attachments: [{
-                                              name: file_name,
-                                              content: [file.read].pack('m'),
-                                              content_type: 'application/vnd.ms-excel',
-                                              product_url: Rails.application.config.client_url[:host]
-                                            }])
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Details from civis',
+      partial_file_path: 'catalyst/mailers/export_spotlight_search',
+      partial_locals: { first_name: user.first_name },
+      attachments: [export_attachment(file_name, excel_file)]
+    )
   end
 
   def wordindex_export_email_job(wordindices, email)
@@ -397,45 +390,39 @@ class UserMailer < ApplicationMailer
     end
     xlsx.serialize(excel_file)
     user = User.find_by(email: email)
-    file = File.open(excel_file)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'export-spotlight-search',
-                                            template_model: {
-                                              first_name: user.first_name
-                                            },
-                                            attachments: [{
-                                              name: file_name,
-                                              content: [file.read].pack('m'),
-                                              content_type: 'application/vnd.ms-excel',
-                                              product_url: Rails.application.config.client_url[:host]
-                                            }])
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Details from civis',
+      partial_file_path: 'catalyst/mailers/export_spotlight_search',
+      partial_locals: { first_name: user.first_name },
+      attachments: [export_attachment(file_name, excel_file)]
+    )
   end
 
   def invite_organisation_employee(user, invitation_url)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'organisation-user-invite',
-                                            template_model: {
-                                              first_name: user.first_name,
-                                              invitation_url: invitation_url,
-                                              unsubscribe_url: user.unsubscribe_url
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Civis: Admin Account Creation for Consultation Management',
+      partial_file_path: 'catalyst/mailers/organisation_user_invite',
+      partial_locals: { invitation_url: invitation_url },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def invite_respondent(consultation, user, consultation_url)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'invite-respondent',
-                                            template_model: {
-                                              consultation_name: consultation.title,
-                                              consultation_url: consultation_url,
-                                              unsubscribe_url: user.unsubscribe_url,
-                                              product_url: Rails.application.config.client_url[:host]
-                                            })
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: "Share your feedback on the #{consultation.title}!",
+      partial_file_path: 'catalyst/mailers/invite_respondent',
+      partial_locals: {
+        consultation_name: consultation.title,
+        consultation_url: consultation_url
+      },
+      email_template_settings: { footer_content: unsubscribe_footer_content(user), show_copyright: false }
+    )
   end
 
   def export_all_subjective_responses(email)
@@ -475,20 +462,14 @@ class UserMailer < ApplicationMailer
     xlsx.use_shared_strings = true
     xlsx.serialize(excel_file)
     user = User.find_by(email: email)
-    file = File.open(excel_file)
-    @@postmark_client.deliver_with_template(from: @@from_email,
-                                            to: user.email,
-                                            reply_to: 'support@civis.vote',
-                                            template_alias: 'export-spotlight-search',
-                                            template_model: {
-                                              first_name: user.first_name
-                                            },
-                                            attachments: [{
-                                              name: file_name,
-                                              content: [file.read].pack('m'),
-                                              content_type: 'application/vnd.ms-excel',
-                                              product_url: Rails.application.config.client_url[:host]
-                                            }])
+    Catalyst.send_email(
+      to: user.email,
+      reply_to: 'support@civis.vote',
+      subject: 'Details from civis',
+      partial_file_path: 'catalyst/mailers/export_spotlight_search',
+      partial_locals: { first_name: user.first_name },
+      attachments: [export_attachment(file_name, excel_file)]
+    )
   end
 
   def response_text(response, question_ids)
@@ -498,14 +479,32 @@ class UserMailer < ApplicationMailer
   end
 
   def verification_email(user, confirmation_url)
-    @@postmark_client.deliver_with_template(
-      from: @@from_email,
+    Catalyst.send_email(
       to: user.email,
       reply_to: 'support@civis.vote',
-      template_alias: 'email-verification',
-      template_model: template_model_base.merge!({ name: user.first_name,
-                                                   product_url: Rails.application.config.client_url[:host],
-                                                   confirmation_url: confirmation_url })
+      subject: 'Verify your email address',
+      partial_file_path: 'catalyst/mailers/email_verification',
+      partial_locals: {
+        name: user.first_name,
+        project_name: Rails.configuration.x.project_settings.name,
+        confirmation_url: confirmation_url
+      }
     )
+  end
+
+  private
+
+  def unsubscribe_footer_content(user)
+    ApplicationController.render(
+      partial: 'catalyst/mailers/footer_content',
+      locals: { unsubscribe_url: user.unsubscribe_url }
+    ).to_str
+  end
+
+  def export_attachment(file_name, file_path)
+    {
+      filename: file_name,
+      file_content: [File.binread(file_path)].pack('m0')
+    }
   end
 end

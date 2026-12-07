@@ -1,0 +1,24 @@
+h2 style="font-size: 24px; font-weight: 600; color: #212529; margin: 0 0 16px;"
+  | Hello!
+p style="font-size: 16px; color: #5F6166; margin: 0 0 16px;"
+  | Civis has invited you to respond for the consultation 
+  span style="font-weight: bold;" #{consultation_name}
+  | .
+p style="font-size: 16px; color: #5F6166; margin: 0 0 24px;"
+  | Please click the link below to respond
+table align="center" border="0" cellspacing="0" cellpadding="0" style="margin: 0 auto 24px;"
+  tr
+    td style="background: #0D6EFD; border-radius: 5px;"
+      a href=consultation_url target="_blank" style="display: inline-block; padding: 14px 30px; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600;"
+        | Click Here
+p style="font-size: 16px; color: #5F6166; margin: 0 0 16px;"
+  | Let us know if you find any glitches in the system, we're counting on you to make it stronger!
+p style="font-size: 16px; color: #5F6166; margin: 0 0 4px;"
+  | Best,
+p style="font-size: 16px; color: #5F6166; margin: 0 0 24px;"
+  | Team Civis
+div style="border-top: 1px solid #E5E7EB; padding-top: 16px;"
+  p style="font-size: 13px; color: #5F6166; margin: 0 0 8px;"
+    | If you’re having trouble with the button above, copy and paste the URL below into your web browser.
+  p style="font-size: 13px; color: #5F6166; margin: 0; word-break: break-all;"
+    = consultation_url
