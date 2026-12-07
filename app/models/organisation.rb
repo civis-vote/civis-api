@@ -5,7 +5,7 @@ class Organisation < ApplicationRecord
   has_paper_trail
 
   include Paginator
-  include CmAdmin::Organisation
+  include Catalyst::Admin::Organisation
 
   has_one_attached :logo
 

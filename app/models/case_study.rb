@@ -4,7 +4,7 @@ class CaseStudy < ApplicationRecord
   has_paper_trail
 
   include Paginator
-  include CmAdmin::CaseStudy
+  include Catalyst::Admin::CaseStudy
 
   has_one_attached :hero_image
 

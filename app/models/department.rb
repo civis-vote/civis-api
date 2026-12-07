@@ -5,7 +5,7 @@ class Department < ApplicationRecord
   include Attachable
   include Scorable::Ministry
   include Paginator
-  include CmAdmin::Department
+  include Catalyst::Admin::Department
 
   has_one_attached :logo
 

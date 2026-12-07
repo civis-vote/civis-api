@@ -18,7 +18,7 @@ RSpec.describe Mutations::Auth::VerifyOtp, type: :graphql do
     let(:variables) { { auth: { email: user.email, otp: otp } } }
     let(:otp) { user.otp_requests.active.last.otp.to_s }
 
-    before { user.create_otp_request(delivery_channel: :email) }
+    before { Catalyst::OtpRequest.generate!(user:, delivery_channel: :email) }
 
     it 'returns an api key and confirms the user' do
       expect(result['errors']).to be_nil
@@ -41,7 +41,7 @@ RSpec.describe Mutations::Auth::VerifyOtp, type: :graphql do
     let(:variables) { { auth: { phoneNumber: '9812345678', otp: otp } } }
     let(:otp) { user.otp_requests.active.last.otp.to_s }
 
-    before { user.create_otp_request(delivery_channel: :phone) }
+    before { Catalyst::OtpRequest.generate!(user:, delivery_channel: :phone) }
 
     it 'finds the user by normalized phone and returns an api key' do
       expect(result['errors']).to be_nil
