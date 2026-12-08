@@ -84,6 +84,7 @@ group :development do
   gem 'rubocop-rails', require: false
   gem 'ruby-progressbar'
   gem 'web-console', '>= 3.3.0'
+  gem 'letter_opener'
 end
 
 group :test do

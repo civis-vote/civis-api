@@ -1,0 +1,90 @@
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | To:
+  br
+  - if officer_name.present?
+    = officer_name
+    br
+  - if officer_designation.present?
+    = officer_designation
+    br
+  = ministry_name
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | Dear sir/madam,
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | We are thrilled to share with you a comprehensive report on all the consultation feedback received on the #{consultation_name} by the #{ministry_name} collected through 
+  a href="https://www.civis.vote" target="_blank" style="color: #0D6EFD; text-decoration: none;" Civis.vote.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | Civic Innovation Foundation (registered as a Section 8, non-profit company under the Indian Companies Act), through its platform ‘Civis’, provides targeted stakeholder engagement services to governments. At Civis, we have facilitated public feedback on 
+  b 300+ draft laws
+  | , gathering 
+  b 20,780+ points of feedback
+  |  from citizens across 
+  b 705+ cities
+  |  and towns in India. Our globally competitive civic-technology solutions, provide end-to-end support that encompasses creating content, conducting extensive outreach, and in-depth analysis of the feedback gathered to help provide constructive inputs on which effective policies can be built. 
+  b Our current government partners
+  |  include NITI Aayog, National Institute of Urban Affairs, Securities and Exchanges Board of India, Central Board of Secondary Education, Supreme Court E-committee, Government of Maharashtra, among others.
+table align="center" border="0" cellspacing="0" cellpadding="0" style="margin: 8px auto 24px;"
+  tr
+    td style="background: #0D6EFD; border-radius: 5px;"
+      a href=response_url target="_blank" style="display: inline-block; padding: 14px 30px; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600;"
+        | View Responses
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  b We are pleased to inform you that we had #{responses} citizen/s participate in the consultation process through our platform and our team has created a short report on their responses which is attached to this email.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | As a non-profit and non-partisan organization, we understand the importance of maintaining neutrality and integrity in the feedback collection process. Civis.vote meticulously aggregates all open public consultations by all Government ministries and departments, and the #{consultation_name} was also put up on our platform. A summary of the key questions and the affected legislations, drafted by our network of subject matter experts and lawyers, was created to help citizens deliberate on the nuances and legal implications of the 
+  b = consultation_name
+  | . Comments and suggestions are collected from citizens on 
+  a href="https://www.civis.vote" target="_blank" style="color: #0D6EFD; text-decoration: none;" Civis.vote
+  |  in two ways:
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | a. 
+  u Registered Public User Response:
+  |  These responses are submitted by users who consent to make their personal information public on the platform. Consequently, this information is shared with the concerned ministry/department.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | b. 
+  u Registered Anonymous Response:
+  |  These responses are submitted by users who choose not to disclose their personal information publicly on the platform. As a result, their feedback is shared with the concerned ministry/department as 'Citizen Leader' or 'Citizen Leader (Name undisclosed)'.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | As part of this neutral and non-partisan process, Civis ensures that all feedback provided by citizens is communicated to the relevant ministry/department in the exact form in which it was submitted to Civis. As a result, feedback may often contain spelling or grammatical errors, but will always reflect a citizen’s untempered and unedited response to a particular draft law/policy.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | All content, including feedback provided by citizens is covered by our 
+  a href="https://www.civis.vote/terms" target="_blank" style="color: #0D6EFD; text-decoration: none;" Terms of Service
+  |  and 
+  a href="https://www.civis.vote/privacy" target="_blank" style="color: #0D6EFD; text-decoration: none;" Privacy Policy
+  | . As an effect, every citizen accessing the platform, consents that they will not violate any right of any third-party, including copyright, trademark, privacy, personality or other personal or proprietary right. They also agree that their comments will not contain libelous or otherwise unlawful, abusive and/or obscene material.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | We are certain that you will consider the responses by concerned citizens aggregated through the Civis platform and we wish the #{ministry_name} success in drafting the final legislation.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | Please write to 
+  a href="mailto:antaraa.vasudev@civis.vote" style="color: #0D6EFD; text-decoration: none;" antaraa.vasudev@civis.vote
+  |  if you have any questions, comments, or thoughts.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | Thank you for your unwavering support to the process of public consultations and democratic lawmaking in India.
+p style="font-size: 16px; color: #5F6166; line-height: 1.5; margin: 0 0 16px;"
+  | Best,
+table border="0" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 0 8px;"
+  tr
+    td rowspan="3" style="padding-right: 16px; vertical-align: top;"
+      a href="https://www.civis.vote" target="_blank"
+        img src="https://civis-production-api.s3.ap-south-1.amazonaws.com/static/Civis.png" alt="Civis" width="150" height="150" style="display: block; width: 150px; height: 150px;"
+    td style="font-size: 14px; color: #212529; line-height: 1.5; padding-bottom: 8px;"
+      b Antaraa Vasudev
+      br
+      i Founder, Civis
+  tr
+    td style="font-size: 14px; color: #212529; line-height: 1.5; padding-bottom: 8px;"
+      b M: +918976926914
+      br
+      b W:
+      |  
+      a href="https://www.civis.vote" target="_blank" style="color: #0D6EFD; text-decoration: none;" www.civis.vote
+  tr
+    td style="padding-top: 4px;"
+      a href="https://www.facebook.com/Civis.Vote/" target="_blank" style="text-decoration: none;"
+        img src="https://civis-production-api.s3.ap-south-1.amazonaws.com/static/facebook-logo.png" alt="Facebook" width="25" height="25" style="display: inline-block; width: 25px; height: 25px; margin-right: 8px;"
+      a href="https://twitter.com/Civis_Vote" target="_blank" style="text-decoration: none;"
+        img src="https://civis-production-api.s3.ap-south-1.amazonaws.com/static/twitter-logo.png" alt="Twitter" width="25" height="25" style="display: inline-block; width: 25px; height: 25px; margin-right: 8px;"
+      a href="https://www.instagram.com/civis.vote/" target="_blank" style="text-decoration: none;"
+        img src="https://civis-production-api.s3.ap-south-1.amazonaws.com/static/instagram-logo.png" alt="Instagram" width="25" height="25" style="display: inline-block; width: 25px; height: 25px; margin-right: 8px;"
+      a href="https://in.linkedin.com/company/civis-vote" target="_blank" style="text-decoration: none;"
+        img src="https://civis-production-api.s3.ap-south-1.amazonaws.com/static/linkedin-logo.png" alt="LinkedIn" width="25" height="25" style="display: inline-block; width: 25px; height: 25px;"

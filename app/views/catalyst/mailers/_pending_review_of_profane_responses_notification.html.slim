@@ -1,0 +1,16 @@
+h2 style="font-size: 24px; font-weight: 600; color: #212529; margin: 0 0 16px;"
+  | Hey #{name},
+p style="font-size: 16px; color: #5F6166; margin: 0 0 16px;"
+  b = "#{response_under_review_count} responses"
+  |  are currently pending review.
+- if consultation_expiring_today_count.to_i.positive?
+  p style="font-size: 16px; color: #5F6166; margin: 0 0 16px;"
+    b = "#{consultation_expiring_today_count} consultation(s)"
+    |  having the review pending will expire today.
+table align="center" border="0" cellspacing="0" cellpadding="0" style="margin: 8px auto 24px;"
+  tr
+    td style="background: #0D6EFD; border-radius: 5px;"
+      a href=url target="_blank" style="display: inline-block; padding: 14px 30px; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600;"
+        | View Responses
+p style="font-size: 16px; color: #5F6166; margin: 0;"
+  | Please review the response(s) and approve/reject as soon as possible.
