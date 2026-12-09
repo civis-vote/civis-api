@@ -118,6 +118,31 @@ RSpec.describe Mutations::CurrentUser::Update, type: :graphql do
     end
   end
 
+  describe 'duplicate phone number' do
+    let(:variables) { { user: { phoneNumber: '9876501234' } } }
+    let(:duplicate_phone_message) do
+      'This phone number is already registered with another account. Please use a different number'
+    end
+
+    before { User.create!(phone_number: '+919876501234', role: :citizen) }
+
+    it 'returns a registration-specific error' do
+      expect(response_data).to be_nil
+      expect(result['errors'].first['message']).to eq(duplicate_phone_message)
+      expect(result['errors'].first.dig('extensions', 'message')).to eq(duplicate_phone_message)
+    end
+
+    it 'returns the same error when the database unique constraint is violated' do
+      allow(user).to receive(:update!).and_raise(
+        ActiveRecord::RecordNotUnique.new('duplicate key value violates unique constraint "index_users_on_phone_number"')
+      )
+
+      expect(response_data).to be_nil
+      expect(result['errors'].first['message']).to eq(duplicate_phone_message)
+      expect(result['errors'].first.dig('extensions', 'message')).to eq(duplicate_phone_message)
+    end
+  end
+
   describe 'when unauthenticated' do
     let(:context) { {} }
     let(:variables) { { user: { themeIds: [theme_a.id] } } }
