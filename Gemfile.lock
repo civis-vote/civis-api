@@ -1,7 +1,7 @@
 GEM
   remote: https://gems.betterplatforms.dev/
   specs:
-    better-platforms-catalyst (10.0.5)
+    better-platforms-catalyst (10.1.4)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -26,7 +26,7 @@ GEM
       rails (>= 8.0.2)
       roo (>= 2.10.0)
       rswag-ui (~> 2.17.0)
-      ruby_llm (>= 2.2.0)
+      ruby_llm (>= 2.2.3)
       sidekiq (>= 7.0.0)
       sidekiq-cron (>= 1.8.0)
       slim (>= 4.1.0)
