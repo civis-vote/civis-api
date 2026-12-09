@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_104741) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_100814) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -457,12 +457,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_104741) do
     t.datetime "sent_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "email_purpose", default: "transactional", null: false
     t.index ["created_at"], name: "index_ct_email_logs_on_created_at"
+    t.index ["email_purpose"], name: "index_ct_email_logs_on_email_purpose"
     t.index ["message_id"], name: "index_ct_email_logs_on_message_id"
     t.index ["module_name"], name: "index_ct_email_logs_on_module_name"
     t.index ["record_type", "record_id"], name: "index_ct_email_logs_on_record"
     t.index ["status"], name: "index_ct_email_logs_on_status"
     t.index ["triggered_by_id"], name: "index_ct_email_logs_on_triggered_by_id"
+  end
+
+  create_table "ct_email_unsubscriptions", force: :cascade do |t|
+    t.citext "email", null: false
+    t.string "email_purpose", default: "transactional", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "unsubscribed_at"
+    t.datetime "resubscribed_at"
+    t.bigint "resubscribed_by_id"
+    t.bigint "ct_email_log_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email", "email_purpose"], name: "index_ct_email_unsubscriptions_on_email_and_email_purpose", unique: true
+    t.index ["email_purpose"], name: "index_ct_email_unsubscriptions_on_email_purpose"
+    t.index ["status"], name: "index_ct_email_unsubscriptions_on_status"
   end
 
   create_table "ct_file_exports", force: :cascade do |t|
