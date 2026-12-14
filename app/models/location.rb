@@ -6,6 +6,8 @@ class Location < ApplicationRecord
 	has_many :children, class_name: "Location", foreign_key: "parent_id"
   belongs_to :parent, class_name: "Location", optional: true
 
+  delegate :name, to: :parent, prefix: true, allow_nil: true
+
   enum :location_type, [:city, :state, :district]
 
   validates :name, :location_type,  presence: true
