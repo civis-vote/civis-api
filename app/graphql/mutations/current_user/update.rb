@@ -1,8 +1,6 @@
 module Mutations
   module CurrentUser
     class Update < Mutations::BaseMutation
-      PHONE_NUMBER_TAKEN_MESSAGE = 'This phone number is already registered with another account. Please use a different number'.freeze
-
       type Types::Objects::User::CurrentUser, null: false
 
       argument :user, Types::Inputs::CurrentUser::Update, required: true
