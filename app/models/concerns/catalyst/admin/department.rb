@@ -4,6 +4,28 @@ module Catalyst
 
     STATUS_TAG_COLORS = { approved: 'ct-badge-green', not_approved: 'ct-badge-red' }.freeze
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :name, input_type: :string
+        form_field :logo, input_type: :single_file_upload
+        alert_box type: :info, body: 'Only JPEG and PNG files are supported for Logo'
+        form_field :name_hindi, input_type: :string, label: 'Name in Hindi'
+        form_field :name_odia, input_type: :string, label: 'Name in Odia'
+        form_field :name_marathi, input_type: :string, label: 'Name in Marathi'
+        form_field :name_kannada, input_type: :string, label: 'Name in Kannada'
+        form_field :level, input_type: :single_select
+        form_field :location_id, input_type: :single_select, helper_method: :select_options_for_location
+        use_block Catalyst::Admin::Blocks::SegmentField::FIELD
+        form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
+        nested_form_field :department_contacts, label: 'Contacts' do
+          form_field :contact_type, input_type: :single_select
+          form_field :email
+          form_field :name
+          form_field :designation
+        end
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -22,21 +44,8 @@ module Catalyst
           filter :level, :multi_select, active_by_default: true
           filter :location_id, :multi_select, helper_method: :select_options_for_location
 
-          custom_action name: 'Approve', route_type: 'member', verb: 'patch', path: ':id/approve',
-                        icon_name: 'fa-regular fa-circle-check', display_type: :button,
-                        display_if: ->(obj) { obj.status == 'not_approved' } do
-            department = ::Department.find(params[:id])
-            department.approve
-            department
-          end
-
-          custom_action name: 'Reject', route_type: 'member', verb: 'patch', path: ':id/reject',
-                        icon_name: 'fa-solid fa-ban', display_type: :button,
-                        display_if: ->(obj) { obj.status == 'approved' } do
-            department = ::Department.find(params[:id])
-            department.reject
-            department
-          end
+          use_block Catalyst::Admin::Blocks::Approval::APPROVE, approve_if: ->(obj) { obj.status == 'not_approved' }
+          use_block Catalyst::Admin::Blocks::Approval::REJECT, reject_if: ->(obj) { obj.status == 'approved' }
 
           column :name
           column :created_by_full_name, header: 'Created By'
@@ -45,39 +54,8 @@ module Catalyst
         end
 
         show page_title: :name do
-          bulk_action name: 'delete', display_name: 'Delete', icon_name: 'fa-solid fa-square-xmark', display_type: :modal,
-                      success_message: ->(success) { { body: "Successfully Deleted #{success.size} Departments." } },
-                      error_message: lambda { |errors|
-                        { body:
-                          "<p class='mb-0'>Failed to delete #{errors.size} Departments.</p>
-                        <ul>
-                          #{errors.map do |error|
-                            "<li><a href='/cm_admin/departments/#{error.failed_id}' target='_blank'>#{error.row_identifier}</a> #{error.error_message}</li>"
-                          end.join}
-                        </ul>" }
-                      },
-                      modal_configuration: { title: 'Delete', description: 'Are you sure you want to Delete selected Departments.',
-                                             confirmation_text: 'Confirm' } do |id|
-            ::Department.find(id).destroy
-          end
-
-          bulk_action name: 'duplicate', display_name: 'Duplicate', icon_name: 'fa-solid fa-clone', display_type: :modal,
-                      success_message: ->(success) { { body: "Successfully duplicated #{success.size} Departments." } },
-                      error_message: lambda { |errors|
-                        { body:
-                          "<p class='mb-0'>Failed to duplicate #{errors.size} Departments.</p>
-                        <ul>
-                          #{errors.map do |error|
-                            "<li><a href='/cm_admin/departments/#{error.failed_id}' target='_blank'>#{error.row_identifier}</a> #{error.error_message}</li>"
-                          end.join}
-                        </ul>" }
-                      },
-                      modal_configuration: { title: 'Duplicate Department', description: 'Are you sure you want to Duplicate selected Departments',
-                                             confirmation_text: 'Confirm' } do |id|
-            @department = ::Department.find(id)
-            @department.duplicate
-            @department
-          end
+          use_block Catalyst::Admin::Blocks::BulkActions::DELETE, plural: 'Departments'
+          use_block Catalyst::Admin::Blocks::BulkActions::DUPLICATE, plural: 'Departments'
 
           tab :profile, '' do
             section 'Department details' do
@@ -100,10 +78,7 @@ module Catalyst
                 field :designation
               end
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
           tab :consultations, 'consultations', associated_model: :consultations, layout_type: 'ct_association_index' do
             column :title
@@ -114,49 +89,11 @@ module Catalyst
         end
 
         new page_title: 'Add Department', page_description: 'Enter all details to add Department' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :logo, input_type: :single_file_upload
-            alert_box type: :info, body: 'Only JPEG and PNG files are supported for Logo'
-            form_field :name_hindi, input_type: :string, label: 'Name in Hindi'
-            form_field :name_odia, input_type: :string, label: 'Name in Odia'
-            form_field :name_marathi, input_type: :string, label: 'Name in Marathi'
-            form_field :name_kannada, input_type: :string, label: 'Name in Kannada'
-            form_field :level, input_type: :single_select
-            form_field :location_id, input_type: :single_select, helper_method: :select_options_for_location
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
-            form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
-            nested_form_field :department_contacts, label: 'Contacts' do
-              form_field :contact_type, input_type: :single_select
-              form_field :email
-              form_field :name
-              form_field :designation
-            end
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Department', page_description: 'Enter all details to edit Department' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :logo, input_type: :single_file_upload
-            alert_box type: :info, body: 'Only JPEG and PNG files are supported for Logo'
-            form_field :name_hindi, input_type: :string, label: 'Name in Hindi'
-            form_field :name_odia, input_type: :string, label: 'Name in Odia'
-            form_field :name_marathi, input_type: :string, label: 'Name in Marathi'
-            form_field :name_kannada, input_type: :string, label: 'Name in Kannada'
-            form_field :level, input_type: :single_select
-            form_field :location_id, input_type: :single_select, helper_method: :select_options_for_location
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
-            form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
-            nested_form_field :department_contacts, label: 'Contacts' do
-              form_field :contact_type, input_type: :single_select
-              form_field :email
-              form_field :name
-              form_field :designation
-            end
-          end
+          use_block DETAILS_SECTION
         end
       end
     end

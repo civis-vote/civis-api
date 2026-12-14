@@ -2,6 +2,12 @@ module Catalyst
   module Admin::Profanity
     extend ActiveSupport::Concern
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :profane_word, input_type: :string
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -24,23 +30,16 @@ module Catalyst
               field :profane_word
               field :created_by_full_name, label: 'Created By'
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
         end
 
         new page_title: 'Add Profanity', page_description: 'Enter all details to add Profanity' do
-          section 'Details' do
-            form_field :profane_word, input_type: :string
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Profanity', page_description: 'Enter all details to edit Profanity' do
-          section 'Details' do
-            form_field :profane_word, input_type: :string
-          end
+          use_block DETAILS_SECTION
         end
       end
     end

@@ -23,10 +23,7 @@ module Catalyst
               field :id, label: 'ID'
               field :created_at, field_type: :date, format: '%d %b, %Y'
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
 
           tab :questions, 'questions', associated_model: 'questions', layout_type: 'ct_association_index' do

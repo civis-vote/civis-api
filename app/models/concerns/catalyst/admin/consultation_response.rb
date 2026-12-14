@@ -20,21 +20,8 @@ module Catalyst
           importable class_name: 'ImportConsultationResponse', importer_type: 'custom_importer',
                      sample_file_path: '/csv_import_templates/consultation_response.csv'
 
-          custom_action name: 'Approve', route_type: 'member', verb: 'patch', path: ':id/approve',
-                        icon_name: 'fa-regular fa-circle-check', display_type: :button,
-                        display_if: ->(obj) { obj.under_review? || obj.unacceptable? } do
-            consultation_response = ::ConsultationResponse.find(params[:id])
-            consultation_response.approve
-            consultation_response
-          end
-
-          custom_action name: 'Reject', route_type: 'member', verb: 'patch', path: ':id/reject',
-                        icon_name: 'fa-solid fa-ban', display_type: :button,
-                        display_if: ->(obj) { obj.under_review? || obj.acceptable? } do
-            consultation_response = ::ConsultationResponse.find(params[:id])
-            consultation_response.reject
-            consultation_response
-          end
+          use_block Catalyst::Admin::Blocks::Approval::APPROVE, approve_if: ->(obj) { obj.under_review? || obj.unacceptable? }
+          use_block Catalyst::Admin::Blocks::Approval::REJECT, reject_if: ->(obj) { obj.under_review? || obj.acceptable? }
 
           column :id
           column :consultation_title
@@ -53,10 +40,7 @@ module Catalyst
               field :user_full_name, label: 'Given by'
               field :response_status, label: 'Status', field_type: :enum
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
         end
       end

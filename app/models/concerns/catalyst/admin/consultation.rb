@@ -4,6 +4,47 @@ module Catalyst
 
     STATUS_TAG_COLORS = { submitted: 'ct-badge-cyan', published: 'ct-badge-green', rejected: 'ct-badge-red', expired: 'ct-badge-gray' }.freeze
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :title, input_type: :string
+        form_field :title_hindi, input_type: :string
+        form_field :title_odia, input_type: :string
+        form_field :title_marathi, input_type: :string
+        form_field :title_kannada, input_type: :string
+        form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
+        form_field :visibility, input_type: :single_select, display_if: ->(_) { !::Current.user&.role?('organisation_employee') },
+                                html_attrs: { 'data-action': 'change->fields#show',
+                                              'data-ct-visible-id': 'organisation_id',
+                                              'data-ct-toggle-value': 'private_consultation' }
+        form_field :organisation_id, input_type: :single_select, helper_method: :select_options_for_organisation,
+                                     display_if: ->(_) { !::Current.user&.role?('organisation_employee') },
+                                     html_attrs: { 'data-fields-target': 'ctVisible', 'data-ct-depends-on': 'visibility' },
+                                     label: 'Organisation'
+        form_field :private_response, input_type: :switch
+        form_field :is_satisfaction_rating_optional, input_type: :switch, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
+        form_field :show_satisfaction_rating, input_type: :switch, label: 'Show Satisfaction Rating Question?',
+                                              helper_text: 'Enable this option to show the satisfaction rating section on the consultation form.'
+        form_field :show_discuss_section, input_type: :switch, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
+        form_field :consultation_feedback_email, input_type: :string
+        form_field :consultation_logo, input_type: :single_file_upload, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
+        form_field :consultation_pdf, input_type: :single_file_upload, label: 'Consultation PDF'
+        form_field :officer_name, input_type: :string, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
+        form_field :officer_designation, input_type: :string, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
+        form_field :department_id, input_type: :single_select, helper_method: :select_options_for_department
+        form_field :url, input_type: :string
+        alert_box header: 'Time Zone Notice', type: :info,
+                  body: 'Times are displayed and stored in India Standard Time (IST, UTC+5:30).'
+        form_field :response_deadline, input_type: :datetime, timezone: 'Asia/Kolkata'
+        form_field :review_type, input_type: :single_select, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
+        form_field :question_flow, input_type: :single_select
+        use_block Catalyst::Admin::Blocks::SegmentField::FIELD
+        form_field :area_of_impact_ids, input_type: :multi_select,
+                                        helper_method: :select_options_for_area_of_impact, label: 'Area of Impact'
+        form_field :blog_post_ids, input_type: :multi_select,
+                                   helper_method: :select_options_for_blog_post, label: 'Associated Blogs', placeholder: 'Select blogs'
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -158,39 +199,8 @@ module Catalyst
             end
           end
 
-          bulk_action name: 'delete', display_name: 'Delete', icon_name: 'fa-solid fa-square-xmark', display_type: :modal,
-                      success_message: ->(success) { { body: "Successfully Deleted #{success.size} Consultations." } },
-                      error_message: lambda { |errors|
-                        { body:
-                          "<p class='mb-0'>Failed to delete #{errors.size} consultations.</p>
-                        <ul>
-                          #{errors.map do |error|
-                            "<li><a href='/cm_admin/consultations/#{error.failed_id}' target='_blank'>#{error.row_identifier}</a> #{error.error_message}</li>"
-                          end.join}
-                        </ul>" }
-                      },
-                      modal_configuration: { title: 'Delete', description: 'Are you sure you want to Delete selected Consultations.',
-                                             confirmation_text: 'Confirm' } do |id|
-            ::Consultation.find(id).destroy
-          end
-
-          bulk_action name: 'duplicate', display_name: 'Duplicate', icon_name: 'fa-solid fa-clone', display_type: :modal,
-                      success_message: ->(success) { { body: "Successfully duplicated #{success.size} Consultations." } },
-                      error_message: lambda { |errors|
-                        { body:
-                          "<p class='mb-0'>Failed to duplicate #{errors.size} Consultations.</p>
-                        <ul>
-                          #{errors.map do |error|
-                            "<li><a href='/cm_admin/consultations/#{error.failed_id}' target='_blank'>#{error.row_identifier}</a> #{error.error_message}</li>"
-                          end.join}
-                        </ul>" }
-                      },
-                      modal_configuration: { title: 'Duplicate Consultation', description: 'Are you sure you want to Duplicate selected Consultations',
-                                             confirmation_text: 'Confirm' } do |id|
-            @consultation = ::Consultation.find(id)
-            @consultation.duplicate
-            @consultation
-          end
+          use_block Catalyst::Admin::Blocks::BulkActions::DELETE, plural: 'Consultations'
+          use_block Catalyst::Admin::Blocks::BulkActions::DUPLICATE, plural: 'Consultations'
 
           tab :profile, '' do
             section 'Consultation details' do
@@ -297,90 +307,14 @@ module Catalyst
         end
 
         new page_title: 'Add Consultation', page_description: 'Enter all details to add Consultation' do
-          section 'Details' do
-            form_field :title, input_type: :string
-            form_field :title_hindi, input_type: :string
-            form_field :title_odia, input_type: :string
-            form_field :title_marathi, input_type: :string
-            form_field :title_kannada, input_type: :string
-            form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
-            form_field :visibility, input_type: :single_select, display_if: ->(_) { !::Current.user&.role?('organisation_employee') },
-                                    html_attrs: { 'data-action': 'change->fields#show',
-                                                  'data-ct-visible-id': 'organisation_id',
-                                                  'data-ct-toggle-value': 'private_consultation' }
-            form_field :organisation_id, input_type: :single_select, helper_method: :select_options_for_organisation,
-                                         display_if: ->(_) { !::Current.user&.role?('organisation_employee') },
-                                         html_attrs: { 'data-fields-target': 'ctVisible', 'data-ct-depends-on': 'visibility' },
-                                         label: 'Organisation'
-            form_field :private_response, input_type: :switch
-            form_field :is_satisfaction_rating_optional, input_type: :switch, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :show_satisfaction_rating, input_type: :switch, label: 'Show Satisfaction Rating Question?',
-                                                  helper_text: 'Enable this option to show the satisfaction rating section on the consultation form.'
-            form_field :show_discuss_section, input_type: :switch, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :consultation_feedback_email, input_type: :string
-            form_field :consultation_logo, input_type: :single_file_upload, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :consultation_pdf, input_type: :single_file_upload, label: 'Consultation PDF'
-            form_field :officer_name, input_type: :string, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :officer_designation, input_type: :string, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :department_id, input_type: :single_select, helper_method: :select_options_for_department
-            form_field :url, input_type: :string
-            alert_box header: 'Time Zone Notice', type: :info,
-                      body: 'Times are displayed and stored in India Standard Time (IST, UTC+5:30).'
-            form_field :response_deadline, input_type: :datetime, timezone: 'Asia/Kolkata'
-            form_field :review_type, input_type: :single_select, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :question_flow, input_type: :single_select
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
-            form_field :area_of_impact_ids, input_type: :multi_select,
-                                            helper_method: :select_options_for_area_of_impact, label: 'Area of Impact'
-            form_field :blog_post_ids, input_type: :multi_select,
-                                       helper_method: :select_options_for_blog_post, label: 'Associated Blogs', placeholder: 'Select blogs'
-          end
+          use_block DETAILS_SECTION
           section 'Summary' do
             form_field :english_summary, input_type: :rich_text
           end
         end
 
         edit page_title: 'Edit Consultation', page_description: 'Enter all details to edit Consultation' do
-          section 'Details' do
-            form_field :title, input_type: :string
-            form_field :title_hindi, input_type: :string
-            form_field :title_odia, input_type: :string
-            form_field :title_marathi, input_type: :string
-            form_field :title_kannada, input_type: :string
-            form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
-            form_field :visibility, input_type: :single_select, display_if: ->(_) { !::Current.user&.role?('organisation_employee') },
-                                    html_attrs: { 'data-action': 'change->fields#show',
-                                                  'data-ct-visible-id': 'organisation_id',
-                                                  'data-ct-toggle-value': 'private_consultation' }
-            form_field :organisation_id, input_type: :single_select, helper_method: :select_options_for_organisation,
-                                         display_if: ->(_) { !::Current.user&.role?('organisation_employee') },
-                                         html_attrs: { 'data-fields-target': 'ctVisible', 'data-ct-depends-on': 'visibility' },
-                                         label: 'Organisation'
-            form_field :private_response, input_type: :switch
-            form_field :is_satisfaction_rating_optional, input_type: :switch, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :show_satisfaction_rating, input_type: :switch, label: 'Show Satisfaction Rating Question?',
-                                                  helper_text: 'Enable this option to show the satisfaction rating section on the consultation form.'
-            form_field :show_discuss_section, input_type: :switch, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :consultation_feedback_email, input_type: :string
-            form_field :consultation_logo, input_type: :single_file_upload, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :consultation_pdf, input_type: :single_file_upload, label: 'Consultation PDF'
-            form_field :officer_name, input_type: :string, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :officer_designation, input_type: :string, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :department_id, input_type: :single_select, helper_method: :select_options_for_department
-            form_field :url, input_type: :string
-            alert_box header: 'Time Zone Notice', type: :info,
-                      body: 'Times are displayed and stored in India Standard Time (IST, UTC+5:30).'
-            form_field :response_deadline, input_type: :datetime, timezone: 'Asia/Kolkata'
-            form_field :review_type, input_type: :single_select, display_if: ->(_) { !::Current.user&.role?('organisation_employee') }
-            form_field :question_flow, input_type: :single_select
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
-            form_field :area_of_impact_ids, input_type: :multi_select,
-                                            helper_method: :select_options_for_area_of_impact, label: 'Area of Impact'
-            form_field :blog_post_ids, input_type: :multi_select,
-                                       helper_method: :select_options_for_blog_post, label: 'Associated Blogs', placeholder: 'Select blogs'
-          end
+          use_block DETAILS_SECTION
           section 'Summary' do
             form_field :ai_summary, input_type: :rich_text
             form_field :english_summary, input_type: :rich_text
