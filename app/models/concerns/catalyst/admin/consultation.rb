@@ -273,8 +273,7 @@ module Catalyst
           end
           tab :respondents, 'respondents', associated_model: 'respondents', layout_type: 'ct_association_index' do
             column :id
-            column :email, field_type: :association, association_name: :user, association_type: 'belongs_to',
-                           header: 'User'
+            column :user_email, header: 'User'
             column :created_at, field_type: :date, format: '%d %b, %Y'
           end
           tab :clauses, 'clauses', associated_model: 'clauses', layout_type: 'ct_association_index',

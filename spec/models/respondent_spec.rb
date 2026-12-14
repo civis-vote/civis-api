@@ -12,6 +12,16 @@ RSpec.describe Respondent, type: :model do
     expect(respondent.response_round).to eq(response_round)
   end
 
+  describe 'CM Admin export' do
+    let!(:respondent) { Respondent.create!(user:, response_round:) }
+
+    it "exports the user's email in the User column" do
+      rows = catalyst_export_rows(Respondent.where(id: respondent.id), columns: %w[id user_email created_at])
+
+      expect(rows.first['User']).to eq(user.email)
+    end
+  end
+
   describe '.search_user_query' do
     let!(:respondent) { Respondent.create!(user:, response_round:) }
 

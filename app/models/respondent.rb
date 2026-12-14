@@ -9,6 +9,8 @@ class Respondent < ApplicationRecord
   belongs_to :organisation, optional: true
   has_many :consultation_response
 
+  delegate :email, to: :user, prefix: true, allow_nil: true
+
   scope :search_user_query, lambda { |query|
     return nil if query.blank?
 
