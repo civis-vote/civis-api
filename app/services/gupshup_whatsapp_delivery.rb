@@ -10,9 +10,9 @@ class GupshupWhatsappDelivery
     @templates = credentials[:templates] || {}
   end
 
-  def deliver(user:, otp:, template:)
-    phone_number = user.phone_number
-    raise 'User does not have a phone_number' if phone_number.blank?
+  def deliver(otp:, template:, user: nil, phone_number: nil)
+    phone_number ||= user&.phone_number
+    raise 'Phone number is required for WhatsApp delivery' if phone_number.blank?
 
     template_id = @templates[template.to_sym]
     raise 'No Gupshup template configured.' if template_id.blank?
