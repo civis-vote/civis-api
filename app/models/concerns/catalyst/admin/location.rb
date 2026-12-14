@@ -18,8 +18,7 @@ module Catalyst
 
           column :name
           column :location_type, field_type: :enum, header: 'Type'
-          column :name, field_type: :association, association_name: :parent, association_type: 'belongs_to',
-                        header: 'Parent'
+          column :parent_name, header: 'Parent'
           column :is_international_city, field_type: :boolean, header: 'International City'
         end
 

@@ -14,8 +14,7 @@ module Catalyst
           filter %i[id user_id], :search, placeholder: 'Search'
 
           column :id
-          column :email, field_type: :association, association_name: :user, association_type: 'belongs_to',
-                         header: 'User'
+          column :user_email, header: 'User'
           column :created_at, field_type: :date, format: '%d %b, %Y'
         end
       end
