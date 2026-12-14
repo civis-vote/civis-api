@@ -9,8 +9,8 @@ module Types
     field :consultation_create,                     resolver: Mutations::Consultation::Create
     field :consultation_response_create,            resolver: Mutations::ConsultationResponse::Create
     field :current_user_update,                     resolver: Mutations::CurrentUser::Update
-    field :current_user_request_otp,                resolver: Mutations::CurrentUser::RequestOtp
-    field :current_user_verify_otp,                 resolver: Mutations::CurrentUser::VerifyOtp
+    field :current_user_contact_change_request,     resolver: Mutations::CurrentUser::ContactChangeRequest
+    field :current_user_verify_contact_change,      resolver: Mutations::CurrentUser::VerifyContactChange
     field :delete_account,                          resolver: Mutations::CurrentUser::Delete
     field :unsubscribe_consultation,                resolver: Mutations::User::UnsubscribeConsultation
     field :game_action_create,                      resolver: Mutations::GameAction::Create

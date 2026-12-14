@@ -4,7 +4,7 @@ module Types
       graphql_name 'OtpChannelEnum'
 
       value :email
-      value :phone
+      value :phone_number
     end
   end
 end
