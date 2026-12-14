@@ -5,6 +5,19 @@ module Catalyst
     STATUS_TAG_COLORS = { draft: 'ct-badge-cyan', published: 'ct-badge-green',
                           archived: 'ct-badge-gray' }.freeze
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :title
+        form_field :description, input_type: :rich_text
+        form_field :image, input_type: :single_file_upload
+        form_field :video_url, label: 'Video URL', helper_text: 'Provide a Youtube video URL for video banners.'
+        form_field :cta_label
+        form_field :cta_url, label: 'CTA URL'
+        form_field :position, input_type: :integer, label: 'Position',
+                              helper_text: 'Controls the display order on the Home Page (ascending).'
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -31,31 +44,8 @@ module Catalyst
         end
 
         show page_title: :title do
-          custom_action name: 'publish', route_type: 'member', verb: 'patch', path: ':id/publish',
-                        icon_name: 'fa-solid fa-check', display_type: :modal,
-                        modal_configuration: {
-                          title: 'Publish Showcase Slide',
-                          description: 'Are you sure you want to publish this showcase slide?',
-                          confirmation_text: 'Publish'
-                        },
-                        display_if: ->(slide) { slide.draft? || slide.archived? } do
-            slide = ::ShowcaseSlide.find(params[:id])
-            slide.publish
-            slide
-          end
-
-          custom_action name: 'archive', route_type: 'member', verb: 'patch', path: ':id/archive',
-                        icon_name: 'fa-solid fa-box-archive', display_type: :modal,
-                        modal_configuration: {
-                          title: 'Archive Showcase Slide',
-                          description: 'Are you sure you want to archive this showcase slide?',
-                          confirmation_text: 'Archive'
-                        },
-                        display_if: lambda(&:published?) do
-            slide = ::ShowcaseSlide.find(params[:id])
-            slide.archive
-            slide
-          end
+          use_block Catalyst::Admin::Blocks::Publishable::PUBLISH, model_label: 'Showcase Slide'
+          use_block Catalyst::Admin::Blocks::Publishable::ARCHIVE, model_label: 'Showcase Slide'
 
           tab :profile, '' do
             section 'Slide details' do
@@ -80,29 +70,11 @@ module Catalyst
         end
 
         new page_title: 'Add Showcase Slide', page_description: 'Enter all details to add Showcase Slide' do
-          section 'Details' do
-            form_field :title
-            form_field :description, input_type: :rich_text
-            form_field :image, input_type: :single_file_upload
-            form_field :video_url, label: 'Video URL', helper_text: 'Provide a Youtube video URL for video banners.'
-            form_field :cta_label
-            form_field :cta_url, label: 'CTA URL'
-            form_field :position, input_type: :integer, label: 'Position',
-                                  helper_text: 'Controls the display order on the Home Page (ascending).'
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Showcase Slide', page_description: 'Enter all details to edit Showcase Slide' do
-          section 'Details' do
-            form_field :title
-            form_field :description, input_type: :rich_text
-            form_field :image, input_type: :single_file_upload
-            form_field :video_url, label: 'Video URL', helper_text: 'Provide a Youtube video URL for video banners.'
-            form_field :cta_label
-            form_field :cta_url, label: 'CTA URL'
-            form_field :position, input_type: :integer, label: 'Position',
-                                  helper_text: 'Controls the display order on the Home Page (ascending).'
-          end
+          use_block DETAILS_SECTION
         end
       end
     end

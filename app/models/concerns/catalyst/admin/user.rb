@@ -33,25 +33,8 @@ module Catalyst
         end
 
         show page_title: :full_name do
-          custom_action name: 'disable_user', route_type: 'member', verb: 'patch', icon_name: 'fa-solid fa-ban',
-                        display_if: lambda(&:active?),
-                        modal_configuration: { title: 'Disable User', confirmation_text: 'Confirm',
-                                               description: 'Are you sure you want to disable this user?' },
-                        path: ':id/disable_user', display_type: :modal do
-            @user = ::User.find(params[:id])
-            @user.disabled!
-            @user
-          end
-
-          custom_action name: 'activate_user', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check',
-                        display_if: lambda(&:disabled?),
-                        modal_configuration: { title: 'Activate User', confirmation_text: 'Confirm',
-                                               description: 'Are you sure you want to activate this user?' },
-                        path: ':id/activate_user', display_type: :modal do
-            @user = ::User.find(params[:id])
-            @user.active!
-            @user
-          end
+          use_block Catalyst::Admin::Blocks::StatusToggle::DISABLE, subject: 'user'
+          use_block Catalyst::Admin::Blocks::StatusToggle::ACTIVATE, subject: 'user'
 
           bulk_action name: 'delete', display_name: 'Delete', icon_name: 'fa-solid fa-square-xmark', display_type: :modal,
                       success_message: ->(success) { { body: "Successfully Deleted #{success.size} users." } },
@@ -159,8 +142,7 @@ module Catalyst
             form_field :ct_role_id, input_type: :single_select, helper_method: :select_options_for_assignable_ct_role,
                                     label: 'Role', placeholder: 'Select Role', default_value: ->(_) { default_role_id },
                                     html_attrs: { readonly: default_role_id.present? }
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
+            use_block Catalyst::Admin::Blocks::SegmentField::FIELD
           }
         end
 
@@ -172,8 +154,7 @@ module Catalyst
             form_field :last_name, input_type: :string
             form_field :ct_role_id, input_type: :single_select, helper_method: :select_options_for_assignable_ct_role,
                                     label: 'Role', placeholder: 'Select Role', disabled: ->(record) { record.organisation.present? }
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
+            use_block Catalyst::Admin::Blocks::SegmentField::FIELD
           end
         end
       end

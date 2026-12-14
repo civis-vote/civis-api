@@ -2,6 +2,19 @@ module Catalyst
   module Admin::Question
     extend ActiveSupport::Concern
 
+    OPTIONS_SECTION = proc do
+      nested_form_section 'Options', html_attrs: { 'data-section-id': 'options' } do
+        nested_form_field :sub_questions, is_positionable: ->(_) { true } do
+          form_field :question_text, input_type: :string
+          form_field :question_text_hindi, input_type: :string
+          form_field :question_text_odia, input_type: :string
+          form_field :question_text_marathi, input_type: :string
+          form_field :question_text_kannada, input_type: :string
+          form_field :conditional_question_id, input_type: :single_select, helper_method: :selected_conditional_option
+        end
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -69,10 +82,7 @@ module Catalyst
                                       association_type: 'belongs_to', label: 'Conditional Question'
               end
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
         end
 
@@ -92,16 +102,7 @@ module Catalyst
             form_field :is_optional, input_type: :switch, label: 'Optional?'
             form_field :accept_voice_message, input_type: :switch, html_attrs: { 'data-fields-target': 'ctVisible' }
             form_field :supports_other, input_type: :switch, label: 'Supports Other?'
-            nested_form_section 'Options', html_attrs: { 'data-section-id': 'options' } do
-              nested_form_field :sub_questions, is_positionable: ->(_) { true } do
-                form_field :question_text, input_type: :string
-                form_field :question_text_hindi, input_type: :string
-                form_field :question_text_odia, input_type: :string
-                form_field :question_text_marathi, input_type: :string
-                form_field :question_text_kannada, input_type: :string
-                form_field :conditional_question_id, input_type: :single_select, helper_method: :selected_conditional_option
-              end
-            end
+            use_block OPTIONS_SECTION
           end
         end
 
@@ -122,16 +123,7 @@ module Catalyst
             form_field :is_optional, input_type: :switch, label: 'Optional?'
             form_field :accept_voice_message, input_type: :switch, html_attrs: { 'data-fields-target': 'ctVisible' }
             form_field :supports_other, input_type: :switch, label: 'Supports Other?'
-            nested_form_section 'Options', html_attrs: { 'data-section-id': 'options' } do
-              nested_form_field :sub_questions, is_positionable: ->(_) { true } do
-                form_field :question_text, input_type: :string
-                form_field :question_text_hindi, input_type: :string
-                form_field :question_text_odia, input_type: :string
-                form_field :question_text_marathi, input_type: :string
-                form_field :question_text_kannada, input_type: :string
-                form_field :conditional_question_id, input_type: :single_select, helper_method: :selected_conditional_option
-              end
-            end
+            use_block OPTIONS_SECTION
           end
         end
       end

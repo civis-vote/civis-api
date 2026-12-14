@@ -59,7 +59,6 @@ gem 'omniauth-facebook'
 gem 'omniauth-google-oauth2'
 gem 'omniauth-linkedin-oauth2'
 
-gem 'cocoon'
 gem 'devise_invitable'
 gem 'paranoia'
 
