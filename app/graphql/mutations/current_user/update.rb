@@ -19,11 +19,11 @@ module Mutations
           end
         rescue ActiveRecord::RecordInvalid => e
           phone_number_taken = Array(e.record.errors.details[:phone_number]).any? { |error| error[:error] == :taken }
-          raise BadRequest, PHONE_NUMBER_TAKEN_MESSAGE if phone_number_taken
+          raise PhoneNumberTaken if phone_number_taken
 
           raise
         rescue ActiveRecord::RecordNotUnique => e
-          raise BadRequest, PHONE_NUMBER_TAKEN_MESSAGE if e.message.include?('index_users_on_phone_number')
+          raise PhoneNumberTaken if e.message.include?('index_users_on_phone_number')
 
           raise
         end

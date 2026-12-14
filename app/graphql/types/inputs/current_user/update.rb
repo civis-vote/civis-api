@@ -4,7 +4,8 @@ module Types
       class Update < Types::BaseInputObject
         graphql_name "CurrentUserUpdateInput"
         CONTACT_FIELD_DEPRECATION_REASON =
-          'Use currentUserRequestOtp and currentUserVerifyOtp to change contact fields; unchanged values are ignored (CIV-207)'.freeze
+          'Use currentUserContactChangeRequest and currentUserVerifyContactChange to change contact fields; ' \
+          'unchanged values are ignored (CIV-207)'.freeze
 
         argument :city_id, Integer, nil, required: false
         argument :designation, String, nil, required: false

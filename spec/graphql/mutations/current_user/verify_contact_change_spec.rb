@@ -1,10 +1,10 @@
 require 'rails_helper'
 
-RSpec.describe Mutations::CurrentUser::VerifyOtp, type: :graphql do
+RSpec.describe Mutations::CurrentUser::VerifyContactChange, type: :graphql do
   let(:query) do
     <<~GQL
-      mutation VerifyOtp($channel: OtpChannelEnum!, $value: String!, $otp: String!) {
-        currentUserVerifyOtp(channel: $channel, value: $value, otp: $otp) {
+      mutation VerifyContactChange($channel: OtpChannelEnum!, $value: String!, $otp: String!) {
+        currentUserVerifyContactChange(channel: $channel, value: $value, otp: $otp) {
           email
           phoneNumber
           isVerified
@@ -42,7 +42,7 @@ RSpec.describe Mutations::CurrentUser::VerifyOtp, type: :graphql do
       before { User.create!(email: pending_email, role: :citizen) }
 
       it 'returns a friendly taken error and keeps the request active' do
-        expect(result['errors'].first['message']).to eq(Mutations::CurrentUser::EMAIL_TAKEN_MESSAGE)
+        expect(result['errors'].first['message']).to eq(EmailTaken.new.message)
         expect(user.reload.email).not_to eq(pending_email)
         expect(user.otp_requests.active.last).to be_present
       end
@@ -56,7 +56,7 @@ RSpec.describe Mutations::CurrentUser::VerifyOtp, type: :graphql do
       end
 
       it 'returns a friendly taken error' do
-        expect(result['errors'].first['message']).to eq(Mutations::CurrentUser::EMAIL_TAKEN_MESSAGE)
+        expect(result['errors'].first['message']).to eq(EmailTaken.new.message)
       end
     end
   end
@@ -64,7 +64,7 @@ RSpec.describe Mutations::CurrentUser::VerifyOtp, type: :graphql do
   describe 'phone channel' do
     let(:pending_phone) { '+919811112222' }
     let!(:request) { Catalyst::OtpRequest.generate!(user:, phone_number: pending_phone, delivery_channel: :phone) }
-    let(:variables) { { channel: 'phone', value: '9811112222', otp: request.otp.to_s } }
+    let(:variables) { { channel: 'phone_number', value: '+919811112222', otp: request.otp.to_s } }
 
     it 'commits the pending number and marks it verified' do
       expect(result['errors']).to be_nil
@@ -77,7 +77,7 @@ RSpec.describe Mutations::CurrentUser::VerifyOtp, type: :graphql do
       before { User.create!(phone_number: pending_phone, role: :citizen) }
 
       it 'returns a friendly taken error and keeps the request active' do
-        expect(result['errors'].first['message']).to eq(Mutations::CurrentUser::PHONE_NUMBER_TAKEN_MESSAGE)
+        expect(result['errors'].first['message']).to eq(PhoneNumberTaken.new.message)
         expect(user.reload.phone_number).not_to eq(pending_phone)
         expect(user.otp_requests.active.last).to be_present
       end
@@ -90,7 +90,7 @@ RSpec.describe Mutations::CurrentUser::VerifyOtp, type: :graphql do
 
     it 'fails without changing the user or consuming the request' do
       result
-      expect(result['errors'].first['message']).to eq(described_class::INVALID_OTP_MESSAGE)
+      expect(result['errors'].first['message']).to eq(InvalidOtp.new.message)
       expect(user.reload.email).not_to eq('new.email@example.com')
       expect(user.otp_requests.active.last).to be_present
     end
@@ -110,7 +110,7 @@ RSpec.describe Mutations::CurrentUser::VerifyOtp, type: :graphql do
       expect(phone_request.reload).to be_created
 
       phone_result = CivisApiSchema.execute(
-        query, variables: { channel: 'phone', value: '9811112222', otp: phone_request.otp.to_s }, context: context
+        query, variables: { channel: 'phone_number', value: '+919811112222', otp: phone_request.otp.to_s }, context: context
       )
       expect(phone_result['errors']).to be_nil
       expect(user.reload.phone_number).to eq('+919811112222')
@@ -125,7 +125,7 @@ RSpec.describe Mutations::CurrentUser::VerifyOtp, type: :graphql do
 
     it 'returns an authorization error' do
       result
-      expect(result.dig('data', 'currentUserVerifyOtp')).to be_nil
+      expect(result.dig('data', 'currentUserVerifyContactChange')).to be_nil
       expect(result['errors']).not_to be_empty
     end
   end
