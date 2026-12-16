@@ -8,7 +8,7 @@ class Location < ApplicationRecord
 
   delegate :name, to: :parent, prefix: true, allow_nil: true
 
-  enum :location_type, [:city, :state, :district]
+  enum :location_type, [:city, :state, :district, :country]
 
   validates :name, :location_type,  presence: true
 
@@ -16,6 +16,7 @@ class Location < ApplicationRecord
   scope :cities, -> { where(location_type: :city) }
   scope :states, -> { where(location_type: :state) }
   scope :districts, -> { where(location_type: :district) }
+  scope :countries, -> { where(location_type: :country) }
   
   scope :location_type_filter, lambda { |location_type, is_international_city|
     return nil unless location_type.present? 
@@ -33,7 +34,8 @@ class Location < ApplicationRecord
 
   scope :search, lambda { |query = nil|
     return nil unless query
-    where("name ILIKE (?)", "%#{query}%")
+    where("name ILIKE :query OR EXISTS (SELECT 1 FROM unnest(aliases) AS alias WHERE alias ILIKE :query)",
+          query: "%#{query}%")
   }
 
 end
