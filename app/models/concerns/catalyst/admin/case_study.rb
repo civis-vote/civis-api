@@ -2,6 +2,20 @@ module Catalyst
   module Admin::CaseStudy
     extend ActiveSupport::Concern
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :name, input_type: :string
+        form_field :ministry_name, input_type: :string
+        form_field :no_of_citizens, input_type: :integer
+        form_field :url, input_type: :string
+        form_field :case_study_type, input_type: :single_select
+        form_field :hero_image, input_type: :single_file_upload
+        form_field :description, input_type: :rich_text
+        form_field :theme_id, input_type: :single_select, helper_method: :select_options_for_theme
+        use_block Catalyst::Admin::Blocks::SegmentField::FIELD
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -36,41 +50,16 @@ module Catalyst
               field :created_by_full_name, label: 'Created By'
               field :segment_names, label: 'Segments'
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
         end
 
         new page_title: 'Add Case Study', page_description: 'Enter all details to add Case Study' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :ministry_name, input_type: :string
-            form_field :no_of_citizens, input_type: :integer
-            form_field :url, input_type: :string
-            form_field :case_study_type, input_type: :single_select
-            form_field :hero_image, input_type: :single_file_upload
-            form_field :description, input_type: :rich_text
-            form_field :theme_id, input_type: :single_select, helper_method: :select_options_for_theme
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Case Study', page_description: 'Enter all details to edit Case Study' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :ministry_name, input_type: :string
-            form_field :no_of_citizens, input_type: :integer
-            form_field :url, input_type: :string
-            form_field :case_study_type, input_type: :single_select
-            form_field :hero_image, input_type: :single_file_upload
-            form_field :description, input_type: :rich_text
-            form_field :theme_id, input_type: :single_select, helper_method: :select_options_for_theme
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
-          end
+          use_block DETAILS_SECTION
         end
       end
     end

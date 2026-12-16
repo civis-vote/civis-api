@@ -2,6 +2,13 @@ module Catalyst
   module Admin::Wordindex
     extend ActiveSupport::Concern
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :word, input_type: :string
+        form_field :description, input_type: :text
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -26,10 +33,7 @@ module Catalyst
               field :description
               field :created_by_full_name, label: 'Created By'
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
           tab :map_words, 'map_word', associated_model: :glossary_word_consultation_mappings, layout_type: 'ct_association_index' do
             column :consultation_title
@@ -38,17 +42,11 @@ module Catalyst
         end
 
         new page_title: 'Add Word Index', page_description: 'Enter all details to add Word Index' do
-          section 'Details' do
-            form_field :word, input_type: :string
-            form_field :description, input_type: :text
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Word Index', page_description: 'Enter all details to edit Word Index' do
-          section 'Details' do
-            form_field :word, input_type: :string
-            form_field :description, input_type: :text
-          end
+          use_block DETAILS_SECTION
         end
       end
     end

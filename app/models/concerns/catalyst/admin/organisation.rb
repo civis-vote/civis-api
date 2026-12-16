@@ -2,6 +2,17 @@ module Catalyst
   module Admin::Organisation
     extend ActiveSupport::Concern
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :name, input_type: :string
+        form_field :engagement_type, input_type: :single_select, helper_method: :select_options_for_organisation_engagement_type
+        form_field :official_url, input_type: :string
+        form_field :logo, input_type: :single_file_upload
+        use_block Catalyst::Admin::Blocks::SegmentField::FIELD
+        form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -65,27 +76,11 @@ module Catalyst
         end
 
         new page_title: 'Add Organisation', page_description: 'Enter all details to add Organisation' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :engagement_type, input_type: :single_select, helper_method: :select_options_for_organisation_engagement_type
-            form_field :official_url, input_type: :string
-            form_field :logo, input_type: :single_file_upload
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
-            form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Organisation', page_description: 'Enter all details to edit Organisation' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :engagement_type, input_type: :single_select, helper_method: :select_options_for_organisation_engagement_type
-            form_field :official_url, input_type: :string
-            form_field :logo, input_type: :single_file_upload
-            form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
-                                     display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
-            form_field :theme_ids, input_type: :multi_select, helper_method: :select_options_for_theme, label: 'Themes'
-          end
+          use_block DETAILS_SECTION
         end
       end
     end

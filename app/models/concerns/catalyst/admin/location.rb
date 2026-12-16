@@ -2,6 +2,16 @@ module Catalyst
   module Admin::Location
     extend ActiveSupport::Concern
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :name, input_type: :string
+        form_field :location_type, input_type: :single_select, label: 'Type'
+        form_field :parent_id, input_type: :single_select, helper_method: :select_options_for_state,
+                               label: 'Parent'
+        form_field :is_international_city, input_type: :switch, label: 'International City'
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -31,10 +41,7 @@ module Catalyst
                            label: 'Parent'
               field :is_international_city, field_type: :boolean, label: 'International City'
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
           tab :children, 'children', associated_model: :children, layout_type: 'ct_association_index' do
             column :name
@@ -44,23 +51,11 @@ module Catalyst
         end
 
         new page_title: 'Add Location', page_description: 'Enter all details to add Location' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :location_type, input_type: :single_select, label: 'Type'
-            form_field :parent_id, input_type: :single_select, helper_method: :select_options_for_state,
-                                   label: 'Parent'
-            form_field :is_international_city, input_type: :switch, label: 'International City'
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Location', page_description: 'Enter all details to edit Location' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :location_type, input_type: :single_select, label: 'Type'
-            form_field :parent_id, input_type: :single_select, helper_method: :select_options_for_state,
-                                   label: 'Parent'
-            form_field :is_international_city, input_type: :switch, label: 'International City'
-          end
+          use_block DETAILS_SECTION
         end
       end
     end

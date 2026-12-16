@@ -2,6 +2,13 @@ module Catalyst
   module Admin::Constant
     extend ActiveSupport::Concern
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :name, input_type: :string
+        form_field :constant_type, input_type: :single_select
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -23,24 +30,15 @@ module Catalyst
             field :name
             field :constant_type, field_type: :enum
           end
-          section 'Log Details' do
-            field :created_at, field_type: :date, format: '%d %b, %Y'
-            field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-          end
+          use_block Catalyst::Admin::Blocks::LogDetails::SECTION
         end
 
         new page_title: 'Add Constant', page_description: 'Enter all details to add Constant' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :constant_type, input_type: :single_select
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Constant', page_description: 'Enter all details to edit Constant' do
-          section 'Details' do
-            form_field :name, input_type: :string
-            form_field :constant_type, input_type: :single_select
-          end
+          use_block DETAILS_SECTION
         end
       end
     end
