@@ -41,20 +41,16 @@ module Catalyst
                         } do
             form do
               section '' do
-                alert_box type: :info,
-                          body: 'Upload a CSV or Excel file of consultations. Required columns: Consultation Title, ' \
-                                'Deadline, Department, Source PDF URL and Generate AI Summary (Yes/No). ' \
-                                'Source PDFs are downloaded, and an AI summary is generated when ' \
-                                'Generate AI Summary is Yes. Template: /csv_import_templates/consultations.csv'
-                form_field :firecrawl_results_file, input_type: :single_file_upload, label: 'CSV or Excel file',
-                                                    is_required: true
+                alert_box partial: 'catalyst/main/default_import_notes',
+                          partial_locals: { sample_file_path: '/csv_import_templates/consultations.csv' }
+                form_field :import_file, input_type: :single_file_upload, label: 'CSV or Excel file', is_required: true
               end
             end
             on_submit do
               ::Catalyst::FileImport.create!(associated_model_name: 'Consultation', added_by: ::Current.user,
-                                             action_name: 'ingest_firecrawl_results', import_type: :custom_importer,
+                                             action_name: 'ingest_firecrawl_results', import_type: :default_importer,
                                              importer_class_name: 'IngestFirecrawlResult',
-                                             import_file: params.dig(:consultation, :firecrawl_results_file))
+                                             import_file: params.dig(:consultation, :import_file))
             end
           end
 
