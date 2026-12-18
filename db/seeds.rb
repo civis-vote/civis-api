@@ -16,6 +16,10 @@ puts '---> Importing Ministry Categories'
 Rake::Task['import_records_from_array:ministry_categories'].invoke('')
 Rake::Task['import_records_from_array:ministry_categories'].reenable
 
+puts '---> Importing Body Types'
+Rake::Task['import_records_from_array:body_types'].invoke('')
+Rake::Task['import_records_from_array:body_types'].reenable
+
 puts '---> Importing Locations'
 Rake::Task['import_records_from_csv:locations'].invoke('')
 Rake::Task['import_records_from_csv:locations'].reenable
