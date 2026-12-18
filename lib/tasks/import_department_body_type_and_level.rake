@@ -69,17 +69,13 @@ module ImportRecordsFromXlsx
       existing_body_types = ::Constant.where(constant_type: :body_type).index_by { |c| normalize(c.name) }
       body_types_to_create = ::Constant::BODY_TYPE_NAMES.reject { |name| existing_body_types.key?(normalize(name)) }
 
-      plan = lambda do
-        resolved.filter_map do |entry|
-          department = departments[entry[:id]]
-          next unless department
+      planned = resolved.filter_map do |entry|
+        department = departments[entry[:id]]
+        next unless department
 
-          changes = planned_changes(department, entry, existing_body_types)
-          [department, changes] unless changes.empty?
-        end
+        changes = planned_changes(department, entry, existing_body_types)
+        [department, changes] unless changes.empty?
       end
-
-      planned = plan.call
       output.puts "PLAN:"
       output.puts "  Body types to seed: #{body_types_to_create.size}"
       output.puts "  Departments to update: #{planned.size}"
@@ -94,7 +90,13 @@ module ImportRecordsFromXlsx
           existing_body_types[normalize(name)] = ::Constant.find_or_create_by!(name: name, constant_type: :body_type)
         end
 
-        plan.call.each do |department, changes|
+        resolved.each do |entry|
+          department = departments[entry[:id]]
+          next unless department
+
+          changes = planned_changes(department, entry, existing_body_types)
+          next if changes.empty?
+
           department.assign_attributes(changes)
           # Legacy departments may lack a primary contact, so skip full validation;
           # body_type_id only ever points at a body_type constant here.
