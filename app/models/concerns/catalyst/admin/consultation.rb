@@ -35,8 +35,9 @@ module Catalyst
                         icon_name: 'fa-solid fa-file-import', display_type: :form_modal,
                         modal_configuration: { title: 'Ingest Firecrawl Results', confirmation_text: 'Import' },
                         success_message: lambda { |_|
-                          { header: 'Import queued',
-                            body: 'Consultations are being imported in the background. See File Imports for the result.' }
+                          { header: 'Firecrawl results queued',
+                            body: 'The Firecrawl results are being ingested in the background. Check File Imports ' \
+                                  'for the result and any rows that failed.' }
                         } do
             form do
               section '' do
