@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec::Matchers.define_negated_matcher :not_change, :change
 RSpec::Matchers.define_negated_matcher :not_have_enqueued_job, :have_enqueued_job
 
-RSpec.describe ImportConsultation do
+RSpec.describe IngestFirecrawlResult do
   after { Current.reset }
 
   let(:admin) { create(:user, role: :admin) }
@@ -40,11 +40,6 @@ RSpec.describe ImportConsultation do
     end
     file_import = Struct.new(:id, :import_file, :added_by).new(1, Struct.new(:download).new(csv), admin)
     described_class.new(file_import:).tap(&:run!)
-  end
-
-  it 'is the importer the admin import loads, resolved the way FileImportProcessorJob does' do
-    class_name = Catalyst::Model.find_by(name: 'Consultation').importer.class_name
-    expect(class_name.classify.constantize).to eq(described_class)
   end
 
   it 'creates a consultation with the PDF attached and queues an AI summary' do

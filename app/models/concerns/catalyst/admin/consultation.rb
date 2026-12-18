@@ -30,11 +30,32 @@ module Catalyst
           filter :area_of_impact_ids, :multi_select, helper_method: :select_options_for_area_of_impact,
                                                      filter_with: :area_of_impact_filter, display_name: 'Area of Impact'
 
-          importable class_name: 'ImportConsultation', importer_type: 'custom_importer',
-                     sample_file_path: '/csv_import_templates/consultations.csv',
-                     display_name: 'Ingest Firecrawl Results', page_title: 'Ingest Firecrawl Results',
-                     page_description: 'Upload a CSV or Excel file of consultations. Source PDFs are downloaded ' \
-                                       'automatically and an AI summary is generated when Generate AI Summary is Yes.'
+          custom_action name: 'ingest_firecrawl_results', display_name: 'Ingest Firecrawl Results',
+                        route_type: 'collection', verb: 'post', path: 'ingest_firecrawl_results',
+                        icon_name: 'fa-solid fa-file-import', display_type: :form_modal,
+                        modal_configuration: { title: 'Ingest Firecrawl Results', confirmation_text: 'Import' },
+                        success_message: lambda { |_|
+                          { header: 'Import queued',
+                            body: 'Consultations are being imported in the background. See File Imports for the result.' }
+                        } do
+            form do
+              section '' do
+                alert_box type: :info,
+                          body: 'Upload a CSV or Excel file of consultations. Required columns: Consultation Title, ' \
+                                'Deadline, Department, Source PDF URL and Generate AI Summary (Yes/No). ' \
+                                'Source PDFs are downloaded, and an AI summary is generated when ' \
+                                'Generate AI Summary is Yes. Template: /csv_import_templates/consultations.csv'
+                form_field :firecrawl_results_file, input_type: :single_file_upload, label: 'CSV or Excel file',
+                                                    is_required: true
+              end
+            end
+            on_submit do
+              ::Catalyst::FileImport.create!(associated_model_name: 'Consultation', added_by: ::Current.user,
+                                             action_name: 'ingest_firecrawl_results', import_type: :custom_importer,
+                                             importer_class_name: 'IngestFirecrawlResult',
+                                             import_file: params.dig(:consultation, :firecrawl_results_file))
+            end
+          end
 
           custom_action name: 'publish', route_type: 'member', verb: 'patch', path: ':id/publish',
                         icon_name: 'fa-solid fa-check', display_type: :button,
