@@ -414,7 +414,8 @@ class Consultation < ApplicationRecord
   end
 
   def duplicate
-    fields = attributes.except('id', 'created_at', 'updated_at', 'status', 'title', 'response_token', 'created_by_id')
+    fields = attributes.except('id', 'created_at', 'updated_at', 'status', 'title', 'response_token', 'created_by_id',
+                               'external_import_id')
     consultation = ::Consultation.new(fields)
     consultation.title = "Copy of #{title}"
     consultation.created_by_id = Current.user&.id
