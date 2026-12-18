@@ -2,7 +2,7 @@ class Consultation < ApplicationRecord
   SKIP_AUTH_STAGING_ID = 0
   SKIP_AUTH_PRODUCTION_ID = 0
 
-  attr_accessor :respondent_emails
+  attr_accessor :respondent_emails, :firecrawl_results_file
 
   enum :status, {
     submitted: 0,

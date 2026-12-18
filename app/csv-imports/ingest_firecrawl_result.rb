@@ -8,7 +8,7 @@
 # themes, Summary fills the English summary when no AI summary is requested, and
 # Secondary Source URL is tried when the main URL is not a PDF. Other columns
 # are ignored.
-class ImportConsultation < Catalyst::BaseImporter
+class IngestFirecrawlResult < Catalyst::BaseImporter
   # Accepted header names for each field (compared case-insensitively). The
   # second names match the columns of the consultation tracking sheet.
   HEADER_ALIASES = {
