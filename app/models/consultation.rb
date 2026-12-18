@@ -2,7 +2,7 @@ class Consultation < ApplicationRecord
   SKIP_AUTH_STAGING_ID = 0
   SKIP_AUTH_PRODUCTION_ID = 0
 
-  attr_accessor :respondent_emails, :firecrawl_results_file
+  attr_accessor :respondent_emails, :import_file
 
   enum :status, {
     submitted: 0,
@@ -70,7 +70,7 @@ class Consultation < ApplicationRecord
   has_many :area_of_impacts, -> { area_of_impact }, through: :constant_maps, source: :constant
   has_many :blog_posts, dependent: :nullify
 
-  validates_presence_of :response_deadline, :question_flow
+  validates_presence_of :title, :response_deadline, :question_flow
 
   before_validation :set_created_by, :set_default_value_for_organisation_consultation, on: :create
   before_validation :reset_organisation_id_for_public_consultations, on: %i[create update]

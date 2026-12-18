@@ -13,7 +13,7 @@ RSpec.describe IngestFirecrawlResult do
   let(:pdf_content) { "%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n" }
 
   let(:headers) do
-    ['External Import ID', 'Consultation Title', 'Deadline', 'Department', 'Source PDF URL', 'Generate AI Summary']
+    ['Consultation ID', 'Consultation Name', 'Deadline', 'Issuing Authority', 'Primary Source URL', 'Generate AI Summary']
   end
 
   before do
@@ -24,11 +24,11 @@ RSpec.describe IngestFirecrawlResult do
 
   def row(overrides = {})
     {
-      'External Import ID' => 'CIVIS-2026-0001',
-      'Consultation Title' => 'Draft Motor Vehicles Rules',
+      'Consultation ID' => 'CIVIS-2026-0001',
+      'Consultation Name' => 'Draft Motor Vehicles Rules',
       'Deadline' => deadline.iso8601,
-      'Department' => 'Ministry of Road Transport and Highways',
-      'Source PDF URL' => pdf_url,
+      'Issuing Authority' => 'Ministry of Road Transport and Highways',
+      'Primary Source URL' => pdf_url,
       'Generate AI Summary' => 'Yes'
     }.merge(overrides)
   end
@@ -60,13 +60,12 @@ RSpec.describe IngestFirecrawlResult do
     expect(Consultation.find_by!(external_import_id: 'CIVIS-2026-0001').consultation_pdf).to be_attached
   end
 
-  it 'accepts the column names of the consultation tracking sheet' do
+  it 'matches the department ignoring case and spaces' do
     sheet_headers = ['Consultation ID', 'Consultation Name', 'Deadline', 'Issuing Authority', 'Primary Source URL',
                      'Generate AI Summary', 'Theme']
-    excel_serial = (deadline - Date.new(1899, 12, 30)).to_i.to_s
     sheet_row = {
       'Consultation ID' => 'CIVIS-2026-0002', 'Consultation Name' => 'Tourist Vehicles Rules',
-      'Deadline' => excel_serial, 'Issuing Authority' => ' ministry of road transport and highways ',
+      'Deadline' => deadline.strftime('%d/%m/%Y'), 'Issuing Authority' => ' ministry of road transport and highways ',
       'Primary Source URL' => pdf_url, 'Generate AI Summary' => 'no', 'Theme' => 'Transport'
     }
 
@@ -79,19 +78,18 @@ RSpec.describe IngestFirecrawlResult do
   end
 
   it 'reports missing required headers' do
-    importer = run_import([row], csv_headers: headers - ['Source PDF URL'])
+    importer = run_import([row], csv_headers: headers - ['Primary Source URL'])
 
     expect(importer.import_status).to eq(:failed)
-    expect(importer.invalid_rows.first.errors).to eq('Missing required header(s): Source PDF URL')
+    expect(importer.invalid_rows.first.errors).to eq('Missing required header(s): Primary Source URL')
   end
 
   it 'reports invalid rows and still imports the valid ones' do
     rows = [
-      row('External Import ID' => 'BAD-1', 'Consultation Title' => nil, 'Generate AI Summary' => nil),
-      row('External Import ID' => 'BAD-2', 'Deadline' => 'next week', 'Department' => 'Unknown Ministry'),
-      row('External Import ID' => 'BAD-3', 'Deadline' => 2.days.ago.to_date.iso8601, 'Source PDF URL' => 'ftp://x/y.pdf',
-          'Generate AI Summary' => 'maybe'),
-      row('External Import ID' => 'GOOD-1')
+      row('Consultation ID' => 'BAD-1', 'Consultation Name' => nil),
+      row('Consultation ID' => 'BAD-2', 'Deadline' => 'next week', 'Issuing Authority' => 'Unknown Ministry'),
+      row('Consultation ID' => 'BAD-3', 'Primary Source URL' => 'ftp://x/y.pdf', 'Generate AI Summary' => 'maybe'),
+      row('Consultation ID' => 'GOOD-1')
     ]
 
     importer = nil
@@ -99,18 +97,44 @@ RSpec.describe IngestFirecrawlResult do
 
     expect(importer.import_status).to eq(:partial_success)
     errors = importer.invalid_rows.to_h { |invalid| [invalid.identifier, invalid.errors] }
-    expect(errors['BAD-1']).to eq('Consultation Title is required, Generate AI Summary is required')
-    expect(errors['BAD-2']).to eq("Deadline 'next week' is not a valid date, Department 'Unknown Ministry' not found")
-    expect(errors['BAD-3']).to include('Deadline must be in the future',
-                                       'Source PDF URL must start with http:// or https://',
-                                       "Generate AI Summary must be Yes or No, got 'maybe'")
+    # Title, deadline and department come from the Consultation model's validations;
+    # Catalyst::BaseImporter reports the raised error on the row.
+    expect(errors['BAD-1']).to eq("Validation failed: Title can't be blank")
+    expect(errors['BAD-2']).to include('Department must exist', "Response deadline can't be blank")
+    expect(errors['BAD-3']).to eq('Primary Source URL must start with http:// or https://, ' \
+                                  "Generate AI Summary must be Yes or No, got 'maybe'")
     expect(importer.invalid_rows.map(&:line_number)).to eq([2, 3, 4])
+  end
+
+  it 'treats a blank Generate AI Summary as No' do
+    importer = nil
+    expect { importer = run_import([row('Generate AI Summary' => nil)]) }
+      .to change(Consultation, :count).by(1).and not_have_enqueued_job(ConsultationPdfSummaryJob)
+
+    expect(importer.import_status).to eq(:success)
+  end
+
+  it 'imports a row with no source URL, without a PDF or an AI summary' do
+    importer = nil
+    expect { importer = run_import([row('Primary Source URL' => nil, 'Generate AI Summary' => 'Yes')]) }
+      .to change(Consultation, :count).by(1).and not_have_enqueued_job(ConsultationPdfSummaryJob)
+
+    expect(importer.import_status).to eq(:success)
+    expect(Consultation.find_by!(external_import_id: 'CIVIS-2026-0001').consultation_pdf).not_to be_attached
+    expect(ConsultationPdfFetcher).not_to have_received(:download)
+  end
+
+  it 'imports a row whose deadline has passed' do
+    importer = run_import([row('Deadline' => 2.days.ago.to_date.iso8601)])
+
+    expect(importer.import_status).to eq(:success)
+    expect(Consultation.find_by!(external_import_id: 'CIVIS-2026-0001').response_deadline).to be_past
   end
 
   it 'keeps the consultation and reports the row when the PDF cannot be fetched' do
     allow(ConsultationPdfFetcher).to receive(:download).with('https://example.gov.in/page')
                                                        .and_raise(ConsultationPdfFetcher::Error, 'URL did not return a PDF file')
-    rows = [row('External Import ID' => 'NO-PDF', 'Source PDF URL' => 'https://example.gov.in/page'), row]
+    rows = [row('Consultation ID' => 'NO-PDF', 'Primary Source URL' => 'https://example.gov.in/page'), row]
 
     importer = nil
     expect { importer = run_import(rows) }.to change(Consultation, :count).by(2)
@@ -164,7 +188,7 @@ RSpec.describe IngestFirecrawlResult do
     end
   end
 
-  context 'when the External Import ID already exists' do
+  context 'when the Consultation ID already exists' do
     let!(:existing) do
       create(:consultation, external_import_id: 'CIVIS-2026-0001', title: 'Old title', url: pdf_url, department:)
     end
@@ -175,7 +199,7 @@ RSpec.describe IngestFirecrawlResult do
     end
 
     it 'updates it without re-fetching an unchanged PDF or re-summarising' do
-      expect { run_import([row('Consultation Title' => 'New title')]) }
+      expect { run_import([row('Consultation Name' => 'New title')]) }
         .to not_change(Consultation, :count).and not_have_enqueued_job(ConsultationPdfSummaryJob)
 
       expect(existing.reload.title).to eq('New title')
@@ -184,7 +208,7 @@ RSpec.describe IngestFirecrawlResult do
 
     it 're-fetches the PDF and re-summarises when the URL changes' do
       new_url = 'https://example.gov.in/revised.pdf'
-      expect { run_import([row('Source PDF URL' => new_url)]) }.to have_enqueued_job(ConsultationPdfSummaryJob)
+      expect { run_import([row('Primary Source URL' => new_url)]) }.to have_enqueued_job(ConsultationPdfSummaryJob)
 
       expect(ConsultationPdfFetcher).to have_received(:download).with(new_url)
       expect(existing.reload.url).to eq(new_url)
