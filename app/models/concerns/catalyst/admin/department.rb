@@ -20,6 +20,8 @@ module Catalyst
           filter %i[name], :search, placeholder: 'Search'
           filter :status, :single_select, helper_method: :department_approval_filter_options, filter_with: :status_filter, active_by_default: true
           filter :level, :multi_select, active_by_default: true
+          filter :government_level, :multi_select
+          filter :body_type_id, :multi_select, helper_method: :select_options_for_body_type
           filter :location_id, :multi_select, helper_method: :select_options_for_location
 
           custom_action name: 'Approve', route_type: 'member', verb: 'patch', path: ':id/approve',
@@ -39,6 +41,8 @@ module Catalyst
           end
 
           column :name
+          column :body_type_name, header: 'Body Type'
+          column :government_level, header: 'Government Level', field_type: :enum
           column :created_by_full_name, header: 'Created By'
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLORS
           column :location_name, header: 'Location'
@@ -88,6 +92,8 @@ module Catalyst
               field :name_marathi, label: 'Name in Marathi'
               field :name_kannada, label: 'Name in Kannada'
               field :level, field_type: :enum
+              field :government_level, field_type: :enum, label: 'Government Level'
+              field :body_type_name, label: 'Body Type'
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLORS
               field :location_name, label: 'Location'
               field :segment_names, label: 'Segments'
@@ -123,6 +129,8 @@ module Catalyst
             form_field :name_marathi, input_type: :string, label: 'Name in Marathi'
             form_field :name_kannada, input_type: :string, label: 'Name in Kannada'
             form_field :level, input_type: :single_select
+            form_field :government_level, input_type: :single_select, label: 'Government Level'
+            form_field :body_type_id, input_type: :single_select, helper_method: :select_options_for_body_type, label: 'Body Type'
             form_field :location_id, input_type: :single_select, helper_method: :select_options_for_location
             form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
                                      display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
@@ -146,6 +154,8 @@ module Catalyst
             form_field :name_marathi, input_type: :string, label: 'Name in Marathi'
             form_field :name_kannada, input_type: :string, label: 'Name in Kannada'
             form_field :level, input_type: :single_select
+            form_field :government_level, input_type: :single_select, label: 'Government Level'
+            form_field :body_type_id, input_type: :single_select, helper_method: :select_options_for_body_type, label: 'Body Type'
             form_field :location_id, input_type: :single_select, helper_method: :select_options_for_location
             form_field :segment_ids, input_type: :multi_select, helper_method: :select_options_for_segment,
                                      display_if: ->(_) { ::Current.user&.role?('super_admin') }, label: 'Segments'
