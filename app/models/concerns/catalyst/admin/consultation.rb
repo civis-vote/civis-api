@@ -20,7 +20,7 @@ module Catalyst
           page_title 'Consultations'
           kanban_view 'status'
 
-          filter %i[title title_hindi title_odia title_marathi], :search, placeholder: 'Search'
+          filter %i[title title_hindi title_odia title_marathi external_import_id], :search, placeholder: 'Search'
           filter :status, :multi_select, active_by_default: true
           filter :response_deadline, :date, active_by_default: true
           filter :visibility, :multi_select, active_by_default: true
@@ -29,6 +29,12 @@ module Catalyst
           filter :created_by_id, :multi_select, helper_method: :select_options_for_admin_panel_user
           filter :area_of_impact_ids, :multi_select, helper_method: :select_options_for_area_of_impact,
                                                      filter_with: :area_of_impact_filter, display_name: 'Area of Impact'
+
+          importable class_name: 'ImportConsultation', importer_type: 'custom_importer',
+                     sample_file_path: '/csv_import_templates/consultations.csv',
+                     display_name: 'Ingest Firecrawl Results', page_title: 'Ingest Firecrawl Results',
+                     page_description: 'Upload a CSV or Excel file of consultations. Source PDFs are downloaded ' \
+                                       'automatically and an AI summary is generated when Generate AI Summary is Yes.'
 
           custom_action name: 'publish', route_type: 'member', verb: 'patch', path: ':id/publish',
                         icon_name: 'fa-solid fa-check', display_type: :button,
@@ -195,6 +201,7 @@ module Catalyst
           tab :profile, '' do
             section 'Consultation details' do
               field :id, label: 'Consultation ID'
+              field :external_import_id, label: 'External Import ID', display_if: ->(record) { record.external_import_id.present? }
               field :title
               field :title_hindi, label: 'Title in Hindi'
               field :title_odia, label: 'Title in Odia'
