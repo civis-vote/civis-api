@@ -15,6 +15,10 @@ class Question < ApplicationRecord
 
   positioned on: %i[parent response_round]
 
+  normalizes :question_text, :question_text_hindi, :question_text_odia,
+             :question_text_marathi, :question_text_kannada,
+             with: ->(text) { text&.strip }
+
   validates :question_text, presence: true
   validate :conditional_question_should_be_optional
   validate :validate_selected_options_limit_equal_or_less_than_options
