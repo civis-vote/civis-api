@@ -23,6 +23,41 @@ RSpec.describe Department, type: :model do
     it 'needs a primary contact' do
       expect(Department.new(name: 'No contact', level: :national)).not_to be_valid
     end
+
+    it 'accepts a nullable body_type constant of type body_type and rejects other constant types' do
+      body_type = Constant.create!(name: 'Ministry', constant_type: :body_type)
+      segment = Constant.create!(name: 'Urban', constant_type: :segment)
+
+      expect(create_department(body_type: nil).body_type).to be_nil
+      expect(create_department(body_type: body_type).body_type_name).to eq('Ministry')
+
+      invalid = create_department
+      invalid.body_type = segment
+      expect(invalid).not_to be_valid
+      expect(invalid.errors[:body_type]).to include('must be a body type constant')
+    end
+
+    it 'nullifies body_type_id when the referenced body type constant is deleted' do
+      body_type = Constant.create!(name: 'Ministry', constant_type: :body_type)
+      department = create_department(body_type: body_type)
+
+      expect { body_type.destroy! }.not_to raise_error
+      expect(department.reload.body_type_id).to be_nil
+    end
+  end
+
+  describe 'government_level' do
+    it 'supports all 7 nullable values without affecting level' do
+      expect(Department.government_levels.keys).to eq(
+        %w[central state local parliament judiciary non_government international]
+      )
+      expect(Department.levels.keys).to eq(%w[national state local])
+
+      department = create_department(level: :national, government_level: :international)
+      expect(department).to be_national
+      expect(department).to be_government_level_international
+      expect(create_department(government_level: nil).government_level).to be_nil
+    end
   end
 
   describe 'contacts' do
