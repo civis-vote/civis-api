@@ -91,6 +91,24 @@ class Constant < ApplicationRecord
     "Youth participation"
   ].freeze
 
+  BODY_TYPE_NAMES = [
+    "Ministry",
+    "Department",
+    "Government",
+    "Attached or subordinate office",
+    "Constitutional body",
+    "Regulator",
+    "Statutory body",
+    "Autonomous body",
+    "Commission or committee",
+    "Public sector undertaking",
+    "Academy or institution",
+    "Legislature",
+    "Judiciary",
+    "Local body",
+    "Non-government organisation"
+  ].freeze
+
   include Catalyst::Admin::Constant
   include Paginator
 

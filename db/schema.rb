@@ -781,7 +781,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
     t.string "name_odia"
     t.string "name_marathi"
     t.string "name_kannada"
+    t.bigint "body_type_id"
+    t.integer "government_level"
+    t.index ["body_type_id"], name: "index_departments_on_body_type_id"
     t.index ["deleted_at"], name: "index_departments_on_deleted_at"
+    t.index ["government_level"], name: "index_departments_on_government_level"
   end
 
   create_table "devise_invitations", force: :cascade do |t|
@@ -1373,6 +1377,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   add_foreign_key "ct_support_tickets", "users", column: "created_by_id"
   add_foreign_key "ct_support_tickets", "users", column: "updated_by_id"
   add_foreign_key "department_contacts", "departments"
+  add_foreign_key "departments", "constants", column: "body_type_id", on_delete: :nullify
   add_foreign_key "game_actions", "point_events"
   add_foreign_key "game_actions", "users"
   add_foreign_key "notification_settings", "users"

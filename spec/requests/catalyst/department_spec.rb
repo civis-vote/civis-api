@@ -44,6 +44,15 @@ RSpec.describe "Department admin", type: :request do
     expect(department.reload.name).to eq("New Name")
   end
 
+  it "updates body_type_id and government_level in admin" do
+    body_type = Constant.create!(name: "Ministry", constant_type: :body_type)
+
+    expect(catalyst_update(department, body_type_id: body_type.id, government_level: "central")).to succeed
+    expect(department.reload.body_type).to eq(body_type)
+    expect(department.government_level).to eq("central")
+    expect(catalyst_show(department)).to have_field(:body_type_name).with_value("Ministry")
+  end
+
   it "deletes a department" do
     delete catalyst_path(Department, :destroy, department)
 
