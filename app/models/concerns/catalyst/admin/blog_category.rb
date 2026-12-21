@@ -2,6 +2,16 @@ module Catalyst
   module Admin::BlogCategory
     extend ActiveSupport::Concern
 
+    DETAILS_SECTION = proc do
+      section 'Details' do
+        form_field :name
+        form_field :icon_name, input_type: :string,
+                               helper_text: 'Font Awesome icon class shown next to the category name, e.g. fas fa-tag'
+        form_field :hex_code, input_type: :string,
+                              helper_text: 'Hex colour for the category tag, e.g. #E57373'
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -25,31 +35,16 @@ module Catalyst
               field :icon_name
               field :hex_code
             end
-            section 'Log Details' do
-              field :created_at, field_type: :date, format: '%d %b, %Y'
-              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-            end
+            use_block Catalyst::Admin::Blocks::LogDetails::SECTION
           end
         end
 
         new page_title: 'Add Blog Category', page_description: 'Enter all details to add Blog Category' do
-          section 'Details' do
-            form_field :name
-            form_field :icon_name, input_type: :string,
-                                   helper_text: 'Font Awesome icon class shown next to the category name, e.g. fas fa-tag'
-            form_field :hex_code, input_type: :string,
-                                  helper_text: 'Hex colour for the category tag, e.g. #E57373'
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Blog Category', page_description: 'Enter all details to edit Blog Category' do
-          section 'Details' do
-            form_field :name
-            form_field :icon_name, input_type: :string,
-                                   helper_text: 'Font Awesome icon class shown next to the category name, e.g. fas fa-tag'
-            form_field :hex_code, input_type: :string,
-                                  helper_text: 'Hex colour for the category tag, e.g. #E57373'
-          end
+          use_block DETAILS_SECTION
         end
       end
     end

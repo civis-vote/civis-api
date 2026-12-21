@@ -5,6 +5,19 @@ module Catalyst
     STATUS_TAG_COLORS = { draft: 'ct-badge-cyan', published: 'ct-badge-green',
                           archived: 'ct-badge-gray' }.freeze
 
+    DETAILS_SECTION = proc do |slug_field: false|
+      section 'Details' do
+        form_field :title
+        form_field :slug if slug_field
+        form_field :description, input_type: :text, helper_text: 'Short excerpt shown on blog cards'
+        form_field :content, input_type: :rich_text
+        form_field :featured_image, input_type: :single_file_upload
+        form_field :blog_category_id, input_type: :single_select, label: 'Category',
+                                      helper_method: :select_options_for_blog_category,
+                                      can_create_new_entity: { model: 'BlogCategory' }
+      end
+    end
+
     included do
       catalyst do
         actions only: []
@@ -29,31 +42,8 @@ module Catalyst
         end
 
         show page_title: :title do
-          custom_action name: 'publish', route_type: 'member', verb: 'patch', path: ':id/publish',
-                        icon_name: 'fa-solid fa-check', display_type: :modal,
-                        modal_configuration: {
-                          title: 'Publish Blog Post',
-                          description: 'Are you sure you want to publish this blog post?',
-                          confirmation_text: 'Publish'
-                        },
-                        display_if: ->(post) { post.draft? || post.archived? } do
-            post = ::BlogPost.find(params[:id])
-            post.publish
-            post
-          end
-
-          custom_action name: 'archive', route_type: 'member', verb: 'patch', path: ':id/archive',
-                        icon_name: 'fa-solid fa-box-archive', display_type: :modal,
-                        modal_configuration: {
-                          title: 'Archive Blog Post',
-                          description: 'Are you sure you want to archive this blog post?',
-                          confirmation_text: 'Archive'
-                        },
-                        display_if: lambda(&:published?) do
-            post = ::BlogPost.find(params[:id])
-            post.archive
-            post
-          end
+          use_block Catalyst::Admin::Blocks::Publishable::PUBLISH, model_label: 'Blog Post'
+          use_block Catalyst::Admin::Blocks::Publishable::ARCHIVE, model_label: 'Blog Post'
 
           tab :profile, '' do
             section 'Blog Post details' do
@@ -77,28 +67,11 @@ module Catalyst
         end
 
         new page_title: 'Add Blog Post', page_description: 'Enter all details to add Blog Post' do
-          section 'Details' do
-            form_field :title
-            form_field :description, input_type: :text, helper_text: 'Short excerpt shown on blog cards'
-            form_field :content, input_type: :rich_text
-            form_field :featured_image, input_type: :single_file_upload
-            form_field :blog_category_id, input_type: :single_select, label: 'Category',
-                                          helper_method: :select_options_for_blog_category,
-                                          can_create_new_entity: { model: 'BlogCategory' }
-          end
+          use_block DETAILS_SECTION
         end
 
         edit page_title: 'Edit Blog Post', page_description: 'Enter all details to edit Blog Post' do
-          section 'Details' do
-            form_field :title
-            form_field :slug
-            form_field :description, input_type: :text, helper_text: 'Short excerpt shown on blog cards'
-            form_field :content, input_type: :rich_text
-            form_field :featured_image, input_type: :single_file_upload
-            form_field :blog_category_id, input_type: :single_select, label: 'Category',
-                                          helper_method: :select_options_for_blog_category,
-                                          can_create_new_entity: { model: 'BlogCategory' }
-          end
+          use_block DETAILS_SECTION, slug_field: true
         end
       end
     end
