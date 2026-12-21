@@ -20,7 +20,7 @@ module Catalyst
           page_title 'Consultations'
           kanban_view 'status'
 
-          filter %i[title title_hindi title_odia title_marathi], :search, placeholder: 'Search'
+          filter %i[title title_hindi title_odia title_marathi external_import_id], :search, placeholder: 'Search'
           filter :status, :multi_select, active_by_default: true
           filter :response_deadline, :date, active_by_default: true
           filter :visibility, :multi_select, active_by_default: true
@@ -29,6 +29,30 @@ module Catalyst
           filter :created_by_id, :multi_select, helper_method: :select_options_for_admin_panel_user
           filter :area_of_impact_ids, :multi_select, helper_method: :select_options_for_area_of_impact,
                                                      filter_with: :area_of_impact_filter, display_name: 'Area of Impact'
+
+          custom_action name: 'ingest_firecrawl_results', display_name: 'Ingest Firecrawl Results',
+                        route_type: 'collection', verb: 'post', path: 'ingest_firecrawl_results',
+                        icon_name: 'fa-solid fa-file-import', display_type: :form_modal,
+                        modal_configuration: { title: 'Ingest Firecrawl Results', confirmation_text: 'Import' },
+                        success_message: lambda { |_|
+                          { header: 'Firecrawl results queued',
+                            body: 'The Firecrawl results are being ingested in the background. Check File Imports ' \
+                                  'for the result and any rows that failed.' }
+                        } do
+            form do
+              section '' do
+                alert_box partial: 'catalyst/main/default_import_notes',
+                          partial_locals: { sample_file_path: '/csv_import_templates/consultations.csv' }
+                form_field :import_file, input_type: :single_file_upload, label: 'CSV or Excel file', is_required: true
+              end
+            end
+            on_submit do
+              ::Catalyst::FileImport.create!(associated_model_name: 'Consultation', added_by: ::Current.user,
+                                             action_name: 'ingest_firecrawl_results', import_type: :default_importer,
+                                             importer_class_name: 'IngestFirecrawlResult',
+                                             import_file: params.dig(:consultation, :import_file))
+            end
+          end
 
           custom_action name: 'publish', route_type: 'member', verb: 'patch', path: ':id/publish',
                         icon_name: 'fa-solid fa-check', display_type: :button,
@@ -195,6 +219,7 @@ module Catalyst
           tab :profile, '' do
             section 'Consultation details' do
               field :id, label: 'Consultation ID'
+              field :external_import_id, label: 'External Import ID', display_if: ->(record) { record.external_import_id.present? }
               field :title
               field :title_hindi, label: 'Title in Hindi'
               field :title_odia, label: 'Title in Odia'

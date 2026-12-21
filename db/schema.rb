@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -318,8 +318,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.datetime "feedback_submitted_at"
     t.datetime "acknowledged_at"
     t.datetime "policy_released_at"
+    t.string "external_import_id"
     t.index ["deleted_at"], name: "index_consultations_on_deleted_at"
     t.index ["department_id"], name: "index_consultations_on_department_id"
+    t.index ["external_import_id"], name: "index_consultations_on_external_import_id", unique: true, where: "((external_import_id IS NOT NULL) AND (deleted_at IS NULL))"
     t.index ["feedback_email_message_id"], name: "index_consultations_on_feedback_email_message_id"
   end
 
