@@ -32,6 +32,21 @@ RSpec.describe Question, type: :model do
     end
   end
 
+  describe 'normalization' do
+    it 'strips whitespace from question texts on assignment' do
+      question = Question.new(question_text: '  Yes  ', question_text_hindi: ' हाँ ')
+
+      expect(question.question_text).to eq('Yes')
+      expect(question.question_text_hindi).to eq('हाँ')
+    end
+
+    it 'strips whitespace from option texts via nested attributes' do
+      question = create_question(sub_questions_attributes: [{ question_text: ' Not Sure ' }])
+
+      expect(question.sub_questions.first.question_text).to eq('Not Sure')
+    end
+  end
+
   describe 'scopes' do
     it 'lists main questions without parents' do
       question = create_question

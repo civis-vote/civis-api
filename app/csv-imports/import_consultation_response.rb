@@ -94,9 +94,9 @@ class ImportConsultationResponse < Catalyst::BaseImporter
     when 'long_text'
       [value, nil]
     when 'checkbox'
-      [value.split(',').map { |option| question.sub_questions.find { |sq| sq.question_text == option.strip }.id.to_s }, nil]
+      [value.split(',').map { |option| question.sub_questions.find { |sq| sq.question_text&.strip == option.strip }.id.to_s }, nil]
     else
-      sub_question = question.sub_questions.find { |sq| sq.question_text == value }
+      sub_question = question.sub_questions.find { |sq| sq.question_text&.strip == value }
       [sub_question&.id, (value unless sub_question)]
     end
   rescue StandardError
