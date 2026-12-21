@@ -210,16 +210,16 @@ RSpec.describe ImportConsultationResponse do
         expect(importer.invalid_rows).to be_empty
         expect(ConsultationResponse.where(consultation: consultation).count).to eq(3)
 
-        response = ConsultationResponse.find_by(phone_number: 919920668374)
+        response = ConsultationResponse.find_by(phone_number: 919_920_668_374)
         answers = JSON.parse(response.answers.to_json)
         expect(answers).to include('question_id' => long_text_question.id.to_s, 'answer' => 'Marriage')
-        expect(response[:phone_number]).to eq(919920668374)
+        expect(response[:phone_number]).to eq(919_920_668_374)
       end
 
       it 'maps multi-option checkbox cells to sub-question ids' do
         run_whatsapp_import
 
-        response = ConsultationResponse.find_by(phone_number: 919833326699)
+        response = ConsultationResponse.find_by(phone_number: 919_833_326_699)
         answers = JSON.parse(response.answers.to_json)
         option_ids = checkbox_question.sub_questions.pluck(:id).map(&:to_s)
         checkbox_answer = answers.find { |a| a['question_id'] == checkbox_question.id.to_s }
@@ -232,6 +232,51 @@ RSpec.describe ImportConsultationResponse do
 
         expect(importer.invalid_rows.size).to eq(3)
         expect(ConsultationResponse.where(consultation: consultation).count).to eq(3)
+      end
+    end
+
+    context 'when stored option texts have surrounding whitespace' do
+      let!(:choice_question) do
+        Question.create!(response_round: response_round, question_text: 'CWC adoption?',
+                         question_type: :multiple_choice, is_optional: false,
+                         sub_questions_attributes: [{ question_text: 'Yes' }, { question_text: 'No' }])
+      end
+      let!(:checkbox_question) do
+        Question.create!(response_round: response_round, question_text: 'Pick topics',
+                         question_type: :checkbox, is_optional: false,
+                         sub_questions_attributes: [{ question_text: 'Option A' }, { question_text: 'Option B' }])
+      end
+
+      before do
+        [choice_question, checkbox_question].each do |question|
+          question.sub_questions.each { |option| option.update_column(:question_text, " #{option.question_text} ") }
+        end
+      end
+
+      def csv_with_padded_option_questions
+        headers = %w[import_key consultation_id first_name last_name email phone_number responded_at
+                     response_language organisation_id visibility satisfaction_rating response_text]
+        headers += [choice_question.id.to_s, checkbox_question.id.to_s]
+        row = row_attrs(choice_question.id.to_s => 'Yes', checkbox_question.id.to_s => 'Option A, Option B')
+
+        CSV.generate do |csv|
+          csv << headers
+          csv << headers.map { |header| row[header] }
+        end
+      end
+
+      it 'matches answers against the padded option texts' do
+        importer = described_class.new(file_import: file_import_for(csv_with_padded_option_questions)).tap(&:run!)
+
+        expect(importer.invalid_rows).to be_empty
+        response = ConsultationResponse.find_by(consultation: consultation)
+        answers = JSON.parse(response.answers.to_json)
+
+        choice_answer = answers.find { |answer| answer['question_id'] == choice_question.id.to_s }
+        expect(choice_answer['answer']).to eq(choice_question.sub_questions.first.id)
+
+        checkbox_answer = answers.find { |answer| answer['question_id'] == checkbox_question.id.to_s }
+        expect(checkbox_answer['answer']).to match_array(checkbox_question.sub_questions.pluck(:id).map(&:to_s))
       end
     end
   end
