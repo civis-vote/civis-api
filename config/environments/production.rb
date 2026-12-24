@@ -10,6 +10,10 @@ Rails.application.configure do
   # Rake tasks automatically ignore this option for performance.
   config.eager_load = true
 
+  # Rails enables YJIT by default in production. Temporarily off while we investigate
+  # the Sidekiq "[BUG] Aborted" crash on Ruby 4.0.10.
+  config.yjit = false
+
   # Full error reports are disabled and caching is turned on.
   config.consider_all_requests_local       = false
   config.action_controller.perform_caching = true
